@@ -100,6 +100,7 @@ import pe.tecsup.chambape.domain.model.EstadoSolicitud
 import pe.tecsup.chambape.domain.model.Rol
 import pe.tecsup.chambape.domain.model.Sesion
 import pe.tecsup.chambape.domain.model.Solicitud
+import pe.tecsup.chambape.ui.viewmodel.*
 
 // ---------- Detalle del prestador + solicitud ----------
 

@@ -18,6 +18,7 @@ import pe.tecsup.chambape.domain.model.Disponibilidad
 import pe.tecsup.chambape.domain.model.ErrorDatos
 import pe.tecsup.chambape.domain.model.EstadoVerificacion
 import pe.tecsup.chambape.domain.model.TipoError
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private class DisponibilidadFalsa(var actual: Disponibilidad) : DisponibilidadRepository {
     var errorAlConsultar: TipoError? = null

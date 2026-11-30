@@ -24,19 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.StateFlow
 import pe.tecsup.chambape.R
-import pe.tecsup.chambape.data.local.AlmacenDireccion
-import pe.tecsup.chambape.device.Direccion
 import pe.tecsup.chambape.ui.busqueda.HojaUbicacion
 import pe.tecsup.chambape.ui.busqueda.textoCortoDireccion
-
-class MiDireccionViewModel(private val almacen: AlmacenDireccion) : ViewModel() {
-    val guardada: StateFlow<Direccion?> = almacen.guardada
-    fun guardar(direccion: Direccion?) = almacen.guardar(direccion)
-}
+import pe.tecsup.chambape.ui.viewmodel.*
 
 /**
  * «Mi dirección» del cliente, en Perfil: la que Buscar usa por defecto. Se elige con el mismo

@@ -1,4 +1,4 @@
-package pe.tecsup.chambape.ui.busqueda
+package pe.tecsup.chambape.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

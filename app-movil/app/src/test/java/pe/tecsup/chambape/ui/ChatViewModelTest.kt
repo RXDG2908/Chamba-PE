@@ -23,6 +23,7 @@ import pe.tecsup.chambape.domain.model.ErrorDatos
 import pe.tecsup.chambape.domain.model.MensajeChat
 import pe.tecsup.chambape.domain.model.TipoError
 import java.time.ZoneId
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private class ChatFalso : ChatRepository {
     var chat = Chat(41, "Confirmado", true, "Ana Pérez", "987654321", listOf(MensajeChat(1, false, "Hola", "2026-11-28T15:01:00Z")))

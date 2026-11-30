@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import pe.tecsup.chambape.domain.model.EstadoSolicitud
 import pe.tecsup.chambape.domain.model.Solicitud
+import pe.tecsup.chambape.ui.viewmodel.*
 
 class OrdenSolicitudesTest {
     private fun solicitud(id: Int, estado: EstadoSolicitud) =

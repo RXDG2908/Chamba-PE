@@ -63,6 +63,7 @@ import pe.tecsup.chambape.ui.iconoRubro
 import pe.tecsup.chambape.ui.populares
 import pe.tecsup.chambape.ui.seccionDe
 import pe.tecsup.chambape.ui.textoError
+import pe.tecsup.chambape.ui.viewmodel.*
 
 /**
  * Inicio del cliente (patrón hub, como Rappi): la ubicación arriba, un buscador que entiende

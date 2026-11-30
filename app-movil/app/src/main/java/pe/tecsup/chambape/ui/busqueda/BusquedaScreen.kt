@@ -70,6 +70,7 @@ import pe.tecsup.chambape.ui.coloresSeccion
 import pe.tecsup.chambape.ui.iconoError
 import pe.tecsup.chambape.ui.iconoRubro
 import pe.tecsup.chambape.ui.textoError
+import pe.tecsup.chambape.ui.viewmodel.*
 
 /**
  * Pantalla de una sección («Urgente», «Hogar»…): se entra desde su tarjeta en Inicio (patrón

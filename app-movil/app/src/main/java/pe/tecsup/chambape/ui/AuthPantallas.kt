@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.tecsup.chambape.R
 import pe.tecsup.chambape.domain.model.TipoErrorAuth
+import pe.tecsup.chambape.ui.viewmodel.*
 
 /** Ingreso: marca arriba, formulario corto y dos caminos claros para crear cuenta. */
 @Composable

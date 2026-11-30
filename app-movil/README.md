@@ -68,11 +68,23 @@ app/src/main/java/pe/tecsup/chambape/
 │   ├── auth/                  AuthRepository (interface) y FirebaseAuthRepository
 │   └── repository/            PrestadorRepository y SolicitudRepository (interfaces + implementación)
 ├── device/                    ubicación y notificaciones (interfaces + implementación Android)
-└── ui/                        pantallas Compose, ViewModel con UiState y navegación
+└── ui/                        View: pantallas Compose, navegación y tema
+    ├── busqueda/              pantallas de Inicio, secciones, mapa y selector de ubicación
+    └── viewmodel/             ViewModel: un archivo por pantalla, con su UiState (StateFlow)
 ```
 
-Los ViewModel dependen de las interfaces, no de Retrofit ni de Firebase; por eso
-`BusquedaViewModelTest` usa un repositorio falso.
+**Patrón MVVM.** Cada capa solo conoce a la de abajo:
+
+| Capa | Dónde | Qué hace |
+|---|---|---|
+| View | `ui/` y `ui/busqueda/` | Dibuja el `UiState` y avisa de los toques al ViewModel. No conoce Retrofit, Room ni Firebase. |
+| ViewModel | `ui/viewmodel/` | Guarda el estado de la pantalla en un `StateFlow`, valida y llama a los repositorios en `viewModelScope`. Sobrevive a la rotación. |
+| Model | `data/`, `device/`, `domain/model/` | Repositorios (interfaz + implementación) que esconden de dónde salen los datos: Spring por Retrofit, Room, Firebase, GPS. |
+
+Las pantallas obtienen su ViewModel con `chambaViewModel { … }` (`ui/Comunes.kt`), que toma las
+dependencias del `AppContainer`. Incluso la raíz de la app (`ChambaPeApp`) lee la sesión y la cierra
+a través de `SesionViewModel`. Los ViewModel dependen de las interfaces, no de Retrofit ni de
+Firebase; por eso sus pruebas usan repositorios falsos.
 
 ## Requisitos
 

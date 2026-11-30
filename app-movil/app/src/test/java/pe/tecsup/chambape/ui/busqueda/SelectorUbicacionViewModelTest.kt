@@ -18,6 +18,7 @@ import pe.tecsup.chambape.device.BuscadorDirecciones
 import pe.tecsup.chambape.device.Coordenadas
 import pe.tecsup.chambape.device.Direccion
 import pe.tecsup.chambape.device.UbicacionProvider
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private val LARCO = Direccion("Av. José Larco 400", "Miraflores, Lima", Coordenadas(-12.12, -77.03))
 

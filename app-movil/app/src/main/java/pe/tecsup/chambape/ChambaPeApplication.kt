@@ -62,13 +62,6 @@ class AppContainer(context: Context) {
     val buscadorDirecciones: BuscadorDirecciones = GeocoderDirecciones(context)
     val almacenDireccion: AlmacenDireccion = AlmacenDireccionPreferencias(context)
     val ubicacionSesion = kotlinx.coroutines.flow.MutableStateFlow<pe.tecsup.chambape.device.Direccion?>(null)
-
-    /** La dirección es de la cuenta: otra persona que entre en este celular no la hereda. */
-    fun cerrarSesion() {
-        almacenDireccion.guardar(null)
-        ubicacionSesion.value = null
-        authRepository.cerrarSesion()
-    }
 }
 
 class ChambaPeApplication : Application() {

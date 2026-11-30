@@ -30,6 +30,7 @@ import pe.tecsup.chambape.domain.model.EstadoSesion
 import pe.tecsup.chambape.domain.model.Prestador
 import pe.tecsup.chambape.domain.model.Rubro
 import pe.tecsup.chambape.domain.model.TipoErrorAuth
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private class AuthFalso : AuthRepository {
     override val sesion: StateFlow<EstadoSesion> = MutableStateFlow(EstadoSesion.SinSesion)

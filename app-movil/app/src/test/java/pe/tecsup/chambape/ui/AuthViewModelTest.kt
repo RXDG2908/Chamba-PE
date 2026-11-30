@@ -21,6 +21,7 @@ import pe.tecsup.chambape.data.auth.AuthRepository
 import pe.tecsup.chambape.domain.model.ErrorAuth
 import pe.tecsup.chambape.domain.model.EstadoSesion
 import pe.tecsup.chambape.domain.model.TipoErrorAuth
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private class AuthDePrueba : AuthRepository {
     override val sesion: StateFlow<EstadoSesion> = MutableStateFlow(EstadoSesion.SinSesion)

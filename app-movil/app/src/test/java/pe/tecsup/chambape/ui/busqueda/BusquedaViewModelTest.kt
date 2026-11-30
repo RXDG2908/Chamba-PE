@@ -27,6 +27,7 @@ import pe.tecsup.chambape.domain.model.Prestador
 import pe.tecsup.chambape.domain.model.Recomendacion
 import pe.tecsup.chambape.domain.model.Rubro
 import pe.tecsup.chambape.domain.model.TipoError
+import pe.tecsup.chambape.ui.viewmodel.*
 
 private fun unPrestador(id: Int, nombre: String = "Ana") =
     Prestador(id, nombre, "Pérez", listOf("Gasfitería"), -12.046, -77.043, 1.5, favorito = false)

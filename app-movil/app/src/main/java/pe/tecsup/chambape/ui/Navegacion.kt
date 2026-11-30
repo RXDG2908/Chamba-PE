@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -35,13 +34,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import pe.tecsup.chambape.ChambaPeApplication
 import pe.tecsup.chambape.R
 import pe.tecsup.chambape.domain.model.EstadoSesion
 import pe.tecsup.chambape.domain.model.Rol
 import pe.tecsup.chambape.domain.model.Sesion
 import pe.tecsup.chambape.ui.busqueda.InicioRoute
 import pe.tecsup.chambape.ui.busqueda.SeccionRoute
+import pe.tecsup.chambape.ui.viewmodel.SesionViewModel
 import androidx.compose.material.icons.outlined.ToggleOff
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Inbox
@@ -93,15 +92,14 @@ private val PestanasPrestador = listOf(
 /** Raíz de la app: el estado de la sesión decide entre ingreso y zona privada. */
 @Composable
 fun ChambaPeApp() {
-    val container = (LocalContext.current.applicationContext as ChambaPeApplication).container
-    val auth = container.authRepository
-    val estado by auth.sesion.collectAsStateWithLifecycle()
+    val vm = chambaViewModel { SesionViewModel(it.authRepository, it.almacenDireccion, it.ubicacionSesion) }
+    val estado by vm.sesion.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize()) {
         when (val e = estado) {
             EstadoSesion.Cargando -> PantallaCentrada { Cargando() }
             EstadoSesion.SinSesion -> NavegacionIngreso()
             // Al cambiar de cuenta se recrea toda la navegación: no queda estado del usuario anterior.
-            is EstadoSesion.Activa -> key(e.sesion.uid) { NavegacionPrincipal(e.sesion, onCerrarSesion = container::cerrarSesion) }
+            is EstadoSesion.Activa -> key(e.sesion.uid) { NavegacionPrincipal(e.sesion, onCerrarSesion = vm::cerrarSesion) }
         }
     }
 }

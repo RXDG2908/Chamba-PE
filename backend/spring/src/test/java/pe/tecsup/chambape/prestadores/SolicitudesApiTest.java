@@ -262,6 +262,18 @@ class SolicitudesApiTest extends PruebaConBase {
     }
 
     @Test
+    void rechazadaYaNoMuestraElTelefonoDelCliente() throws Exception {
+        long id = crear("token-cliente");
+        comoAna(post(API + id + "/rechazar/"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cliente_telefono").value(nullValue()));
+        comoAna(get(API + "recibidas/"))
+            .andExpect(jsonPath("$[0].cliente_telefono").value(nullValue()));
+        comoAna(get(API + "recibidas/" + id + "/"))
+            .andExpect(jsonPath("$.cliente_telefono").value(nullValue()));
+    }
+
+    @Test
     void tokenInvalidoNoVinculadoOMalFormado() throws Exception {
         mvc.perform(get("/api/prestadores/rubros/").header("Authorization", "Bearer token-malo"))
             .andExpect(status().isForbidden()).andExpect(jsonPath("$.detail").value("El token no es válido o venció."));

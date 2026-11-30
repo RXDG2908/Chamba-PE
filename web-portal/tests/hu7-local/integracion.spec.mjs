@@ -62,9 +62,10 @@ test('API real: rubro, estados, cobertura, coordenadas y entradas inválidas', a
     expect(p.longitud).toBe(Number(fixture.longitud.toFixed(3)))
     expect(String(p.latitud)).toMatch(/^-?\d+(\.\d{1,3})?$/)
     expect(String(p.longitud)).toMatch(/^-?\d+(\.\d{1,3})?$/)
-    // HU-12 agregó el promedio y el total de calificaciones (sin calificaciones: null y 0).
+    // HU-12 agregó el promedio y el total de calificaciones (sin calificaciones: null y 0); el perfil
+    // del prestador, su foto, descripción, tipo y nombre público; y la insignia «Nuevo».
     expect(Object.keys(p).sort()).toEqual(['id', 'nombres', 'apellidos', 'rubros', 'latitud', 'longitud', 'distancia_km',
-      'calificacion_promedio', 'calificaciones_total'].sort())
+      'calificacion_promedio', 'calificaciones_total', 'foto', 'descripcion', 'tipo', 'nombre_publico', 'nuevo'].sort())
     expect([p.calificacion_promedio, p.calificaciones_total]).toEqual([null, 0])
   }
   const electrico = await (await request.get(urlBusqueda(fixtures.rubros.Electricidad))).json()

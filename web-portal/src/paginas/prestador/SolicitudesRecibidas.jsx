@@ -98,7 +98,7 @@ export default function SolicitudesRecibidas({ usuario, alVencer }) {
           <p className="solicitud-estado"><IconoEstado estado={s.estado} />Estado: {s.estado_display || s.estado}</p>
         </header>
         <p className="solicitud-descripcion">{s.descripcion}</p>
-        <p className="solicitud-cliente">{s.cliente_nombre} · <a href={`tel:${s.cliente_telefono}`}>{s.cliente_telefono}</a></p>
+        <p className="solicitud-cliente">{s.cliente_nombre}{s.cliente_telefono && <> · <a href={`tel:${s.cliente_telefono}`}>{s.cliente_telefono}</a></>}</p>
         <Seguimiento estado={s.estado} historial={s.historial} />
         <div className="solicitud-acciones">
           {s.estado === 'pendiente' ? <>

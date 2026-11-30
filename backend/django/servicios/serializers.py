@@ -177,6 +177,11 @@ class SolicitudRecibidaSerializer(serializers.ModelSerializer):
     # HU-11: a qué estado puede pasarla ahora el prestador (null si no puede avanzarla).
     siguiente_estado = serializers.CharField(read_only=True, allow_null=True)
     historial = CambioEstadoSerializer(many=True, read_only=True)
+    # Si la rechazó, el prestador ya no necesita llamar al cliente: su teléfono deja de mostrarse.
+    cliente_telefono = serializers.SerializerMethodField()
+
+    def get_cliente_telefono(self, solicitud):
+        return None if solicitud.estado == Solicitud.Estado.RECHAZADA else solicitud.cliente_telefono
 
     class Meta:
         model = Solicitud

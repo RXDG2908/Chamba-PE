@@ -156,13 +156,14 @@ public class SolicitudesController {
         return usuario;
     }
 
-    // SolicitudRecibidaSerializer: incluye el contacto del cliente para atenderlo.
+    // SolicitudRecibidaSerializer: incluye el contacto del cliente para atenderlo. Si la rechazó,
+    // el prestador ya no necesita llamarlo: el teléfono va como null, igual que en Django.
     private static Map<String, Object> recibida(Solicitudes.Solicitud s) {
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("id", s.id());
         cuerpo.put("rubro", s.rubro());
         cuerpo.put("cliente_nombre", s.clienteNombre());
-        cuerpo.put("cliente_telefono", s.clienteTelefono());
+        cuerpo.put("cliente_telefono", "rechazada".equals(s.estado()) ? null : s.clienteTelefono());
         cuerpo.put("descripcion", s.descripcion());
         cuerpo.put("latitud", s.latitud().toPlainString());
         cuerpo.put("longitud", s.longitud().toPlainString());

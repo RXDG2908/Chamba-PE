@@ -380,6 +380,16 @@ class SolicitudTests(TestCase):
         self.assertIsNotNone(r.json()['respondida'])
         self.assertNotIn('cliente_telefono', r.json())
 
+    def test_rechazada_ya_no_muestra_el_telefono_del_cliente(self):
+        rechazada = self.enviar().json()['id']
+        aceptada = self.enviar().json()['id']
+        self.assertIsNone(self.responder('rechazar', rechazada).json()['cliente_telefono'])
+        self.assertEqual(self.responder('aceptar', aceptada).json()['cliente_telefono'], '999888777')
+        self.client.force_login(self.prestador.usuario)
+        por_id = {s['id']: s for s in self.client.get(reverse('solicitudes_recibidas')).json()}
+        self.assertIsNone(por_id[rechazada]['cliente_telefono'])
+        self.assertEqual(por_id[aceptada]['cliente_telefono'], '999888777')
+
     def test_rechazar(self):
         solicitud_id = self.enviar().json()['id']
         self.assertEqual(self.responder('rechazar', solicitud_id).status_code, 200)

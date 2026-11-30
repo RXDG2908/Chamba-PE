@@ -90,7 +90,9 @@ test('flujo completo en el navegador: solicitar, avanzar hasta Finalizada y cali
     await expect(caja).toContainText(`Estado: ${estado}`)
   }
   await expect(caja).toContainText('Servicio finalizado.')
-  await expect(caja.getByRole('button')).toHaveCount(0)
+  // Ya no hay acciones de avance; solo queda «Chat» para leer la conversación (chat de la solicitud).
+  await expect(caja.getByRole('button')).toHaveCount(1)
+  await expect(caja.getByRole('button', { name: 'Chat' })).toBeVisible()
   // La línea de etapas del prestador marca las 4 etapas con su hora.
   await expect(caja.locator('.seg-hora')).toHaveCount(4)
 

@@ -131,7 +131,8 @@ class InterpretarMrzTests(TestCase):
             'nacimiento': (1, 0, '8'),
             'vencimiento': (1, 8, '4'),
             'control compuesto': (1, 29, '0' if base[1][29] != '0' else '1'),
-            'relleno de la linea 1': (0, 21, 'B'),
+            # Al final de la línea: un carácter suelto entre dos '<' se repone (test_fotos_celular).
+            'relleno de la linea 1': (0, 29, 'B'),
         }
         for nombre, (linea, posicion, nuevo) in cambios.items():
             lineas = list(base)

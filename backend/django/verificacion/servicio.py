@@ -19,6 +19,25 @@ def consultar_fuente(validador, dni):
     return datos
 
 
+def leer_mrz(lector, reverso):
+    """Intenta cada versión del reverso hasta leer una MRZ válida.
+
+    Devuelve (Lectura, None) o (None, motivo). Los dígitos de control deciden: una versión
+    nunca se acepta con datos que no los pasen. 'mrz_invalida' (se leyó pero no cuadra) pesa
+    más que 'mrz_ilegible' (no se encontró), y si ya se encontró la MRZ no se prueba al revés.
+    """
+    motivo = None
+    for nombre, imagen in lector.variantes(reverso):
+        if nombre == 'girada' and motivo == 'mrz_invalida':
+            break
+        try:
+            return interpretar(lector.leer_textos(imagen)), None
+        except ErrorMrz as error:
+            if motivo != 'mrz_invalida':
+                motivo = error.motivo
+    return None, motivo or 'mrz_ilegible'  # sin ninguna versión que leer, tampoco se valida
+
+
 def analizar(anverso, reverso, prestador, lector):
     """Devuelve (lectura o None, foto del titular o None, motivos, fuente).
 
@@ -28,9 +47,9 @@ def analizar(anverso, reverso, prestador, lector):
     lectura = None
     fuente = {'nombre': '', 'estado': 'no_disponible'}
     try:
-        lectura = interpretar(lector.leer_textos(reverso))
-    except ErrorMrz as error:
-        motivos.append(error.motivo)
+        lectura, motivo = leer_mrz(lector, reverso)
+        if motivo:
+            motivos.append(motivo)
     except Exception:
         # El OCR no está instalado o falló: no es culpa del prestador, lo revisa un administrador.
         motivos.append('lector_no_disponible')

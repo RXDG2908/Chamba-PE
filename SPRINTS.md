@@ -10,12 +10,14 @@ Reglas de reparto y flujo de trabajo en [PLAN_EQUIPO.md](PLAN_EQUIPO.md). Detall
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | [1](#sprint-1--0110--14102026) | 01/10 – 14/10/2026 | HU-1 a HU-4 | 13 | 30 h | ✅ Cerrado (26 de 30 h) |
 | [2](#sprint-2--1510--28102026) | 15/10 – 28/10/2026 | HU-5 a HU-9 | 13 | 30 h | ✅ Cerrado el 28/10: 15 de 23 h (HU-5, HU-6 y HU-9 completas) |
-| [3](#sprint-3--2910--11112026) | 29/10 – 11/11/2026 | HU-19, HU-20, HU-21, HU-13 | 13 | 28 h | ⚪ Por planificar |
-| [4](#sprint-4--1211--25112026) | 12/11 – 25/11/2026 | HU-10, HU-11, HU-12 | 12 | 26 h | 🟡 Reparto propuesto el 16/11 (30 h con pendientes del S3) |
+| [3](#sprint-3--2910--11112026) | 29/10 – 11/11/2026 | HU-19, HU-20, HU-21, HU-13 | 13 | 28 h | 🟡 Plan aprobado de 24 h ([ver](#plan-aprobado-del-sprint-3)): al 11/11 cerró con 7 de 24 h integradas ([burndown](#burndown-de-trabajo-asignado-reserva-separada)). Al 30/11: HU-19, HU-21 y HU-13 en `main`; HU-20 a falta de T20.4 (2 h); HU-8 completa el 30/11 (#85). Retrospectiva por completar |
+| [4](#sprint-4--1211--25112026) | 12/11 – 25/11/2026 | HU-10, HU-11, HU-12 | 12 | 26 h | ✅ Cerrado el 25/11 con 26 de 26 h (HU-10, HU-11 y HU-12 completas). Retrospectiva por completar |
 | [—](#backlog-futuro) | — | HU-14 a HU-18 | 11 | 30 h | 📦 Backlog futuro |
 
 
 > **Actualización aprobada del 29/10/2026:** la fila de S3 del calendario y la plantilla original se conservan como referencia histórica. El compromiso vigente es el [Plan aprobado del Sprint 3](#plan-aprobado-del-sprint-3): 24 h de trabajo (3 ya integradas) y 6 h de reserva. HU-13/HU-20 quedan fuera del compromiso inicial; no se suman las estimaciones anteriores.
+
+> 🔎 **Auditoría del SM (30/11):** 110 de 114 h en `main` (~97 %), 14 de 16 historias completas. Faltan **T8.3** (2 h, repetir el push con la pantalla apagada) y **T20.4** (2 h, calibrar el umbral facial: la selfie del mismo titular da 44,7 % con umbral 0,45). Detalle en [AVANCES.md](AVANCES.md#estado-global-del-proyecto--auditoría-del-3011). **Actualización del mismo día:** T8.3 se cerró con el #85 (30/30 avisos en < 5 s, pantalla apagada incluida): quedan 112 de 114 h y solo falta T20.4.
 
 ### Cambios respecto al Lab 07
 
@@ -575,15 +577,19 @@ La línea ideal es referencia de planificación para 24 h en 10 días hábiles; 
 |---|---:|---:|---:|---:|
 | Inicio | 24 | 24 | 0 | 6 |
 | 1 · 29/10 | 21,6 | 21 | 3 | 6 |
-| 2 · 30/10 | 19,2 | — | — | — |
-| 3 · 02/11 | 16,8 | — | — | — |
+| 2 · 30/10 | 19,2 | 21 | 3 | 6 |
+| 3 · 02/11 | 16,8 | 21 | 3 | 6 |
 | 4 · 03/11 | 14,4 | 21 | 3 | 6 |
-| 5 · 04/11 | 12 | — | — | — |
-| 6 · 05/11 | 9,6 | — | — | — |
-| 7 · 06/11 | 7,2 | — | — | — |
-| 8 · 09/11 | 4,8 | — | — | — |
-| 9 · 10/11 | 2,4 | — | — | — |
-| 10 · 11/11 | 0 | — | — | — |
+| 5 · 04/11 | 12 | 20 | 4 | 6 |
+| 6 · 05/11 | 9,6 | 17 | 7 | 6 |
+| 7 · 06/11 | 7,2 | 17 | 7 | 6 |
+| 8 · 09/11 | 4,8 | 17 | 7 | 6 |
+| 9 · 10/11 | 2,4 | 17 | 7 | 6 |
+| 10 · 11/11 | 0 | 17 | 7 | 6 |
+
+> 🔎 **Burndown real completado por el SM (30/11)** con las fechas de unión de los PR en `main` (hora de Lima). 04/11: S3-MAPA-R (1 h, #14 y #16 vía #30). 05/11: S3-CERT-16 (2 h, #29) y S3-MAPA-I (1 h, #33). Del 06/11 al 11/11 no se unió ninguna tarea del compromiso: **el Sprint 3 cerró con 7 de 24 h integradas y 17 h pendientes** (T19.1–T19.3 9 h, T8.1/T8.2 2 h, T8.3 2 h, T19.4 2 h, T21.1/T21.2 2 h). La reserva de 6 h queda sin consumo registrado.
+>
+> **Integradas después del cierre del Sprint 3:** 12/11 T19.1–T19.3 (#27, #28) y T8.1/T8.2 (#37) → 6 h; 21/11 T21.1/T21.2 (#38) → 4 h; 24/11 T19.4 (#46) → 2 h. El 30/11 entra T8.3 (#85, 2 h): **compromiso del Sprint 3 completo**.
 
 No mezclar horas estimadas retiradas al completar tareas con horas reales gastadas. Registrar por separado cualquier reestimación o uso de reserva y mantener el límite de 10 h por integrante.
 

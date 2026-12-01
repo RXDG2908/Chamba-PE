@@ -371,4 +371,23 @@ class ModelosYCalibracionTests(SimpleTestCase):
         # Pares: ana1-ana2 0.7, ana1-beto1 0.2, ana1-beto2 0.3, ana2-beto1 0.1, ana2-beto2 0.15, beto1-beto2 0.65.
         self.assertIn('Misma persona: 2 pares', texto)
         self.assertIn('Personas distintas: 4 pares', texto)
-        self.assertIn('UMBRAL_FACIAL_VERIFICADO=0.45 UMBRAL_FACIAL_RECHAZO=0.25', texto)
+        # El impostor más parecido da 0.3: el umbral puede bajar de 0.45, pero no de 0.363 (SFace).
+        self.assertIn('UMBRAL_FACIAL_VERIFICADO=0.363 UMBRAL_FACIAL_RECHAZO=0.25', texto)
+
+    def test_calibrar_sube_el_umbral_si_un_impostor_se_parece(self):
+        # ana1-ana2 0.7, ana1-beto1 0.5 (impostor muy parecido), el resto bajos, beto1-beto2 0.65.
+        similitudes = iter([0.7, 0.5, 0.3, 0.1, 0.15, 0.65])
+
+        class Fijo(facial.ComparadorFacial):
+            def comparar(self, a, b):
+                return facial.Comparacion(next(similitudes))
+
+        with TemporaryDirectory() as carpeta, mock.patch.object(facial, 'obtener_comparador', return_value=Fijo()), \
+                override_settings(UMBRAL_FACIAL_VERIFICADO=0.45, UMBRAL_FACIAL_RECHAZO=0.25):
+            for persona in ('ana', 'beto'):
+                (Path(carpeta) / persona).mkdir()
+                for n in (1, 2):
+                    (Path(carpeta) / persona / f'{n}.jpg').write_bytes(jpg('red'))
+            salida = io.StringIO()
+            call_command('calibrar_umbral_facial', carpeta, stdout=salida)
+        self.assertIn('UMBRAL_FACIAL_VERIFICADO=0.55 UMBRAL_FACIAL_RECHAZO=0.25', salida.getvalue())

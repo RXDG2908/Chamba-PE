@@ -298,7 +298,7 @@ Decisión del Product Owner del 28/10: HU-8 pasa completa porque T8.1 no se empe
 |:---:|:---:|---|:---:|:---:|---|---|
 | HU-8 | T8.1 | Integrar notificaciones push (Firebase Cloud Messaging) | Backend | 3 | Luis Abad | Sin código |
 | | T8.2 | Recepción de la notificación y pantalla aceptar/rechazar | Frontend | 2 | Luis Abad | Sin código; depende de T8.1 |
-| | T8.3 | Pruebas de entrega de notificaciones (< 5 s) | Pruebas | 2 | David Valcarcel | Base parcial: 7 pruebas de la bandeja del prestador en `servicios/test_notificaciones.py`; falta la prueba del push |
+| | T8.3 | Pruebas de entrega de notificaciones (< 5 s) | Pruebas | 2 | David Valcarcel | Base parcial: 7 pruebas de la bandeja del prestador en `servicios/test_notificaciones.py`. ✅ 30/11: push real 30/30 en < 5 s (pantalla apagada incluida) y el aviso abre el detalle ([informe](docs/pruebas-T8.3.md)) |
 | | | **Total** | | **7** | | |
 
 > ⚠️ **Capacidad:** con HU-8 el Sprint 3 suma 35 h (28 + 7) para 30 h de capacidad. Se ajusta en el Sprint Planning del 29/10. Propuesta: HU-13 (suspensión y bloqueo, 4 h) pasa al Sprint 4, que tiene 4 h de holgura, y queda 1 h de sobrecarga a vigilar en el Daily.
@@ -475,7 +475,7 @@ Los identificadores S3-MAPA-R, S3-MAPA-I y S3-CERT-16 son etiquetas de seguimien
 | Heredado pendiente | S3-MAPA-R · T7.1/T7.2 | Revisar #14/#16 y regresiones con roles, disponibilidad y verificación | David | 1 | Pendiente |
 | Heredado pendiente | S3-MAPA-I · T7.1/T7.2 | Ajustes de revisión e integración del mapa, sin reconstruir lo implementado | Luis | 1 | ✅ #14/#16 (04/11) y #33 (05/11) |
 | Heredado con avance local | T8.1 + T8.2 · HU-8 | Completar escenarios, revisión y preparación de integración del backend push y frontend responsive existentes | Luis | 2 | ✅ #37 unido (12/11) |
-| Heredado parcial | T8.3 · HU-8 | Validación cruzada de push real, repetición de medidas y evidencia; revisar base #22 | David | 2 | 🟡 Base de bandeja; push pendiente de validación |
+| Heredado parcial | T8.3 · HU-8 | Validación cruzada de push real, repetición de medidas y evidencia; revisar base #22 | David | 2 | ✅ 30/11: push real 30/30 en < 5 s y el aviso abre el detalle ([informe](docs/pruebas-T8.3.md)) |
 | Deuda heredada | S3-CERT-16 | Corregir carga de certificados: sesión, rol, propiedad desde el usuario, CSRF y regresiones; retirar expectedFailure cuando corresponda | David | 2 | Pendiente |
 | Nuevo | T19.1 · HU-19 | Pantalla de escaneo del DNI con cámara en React responsive | Renzo | 3 | ✅ Integrado (PR #27 y #28, 11/11) |
 | Nuevo | T19.2 · HU-19 | OCR: extraer número/nombres y recortar foto | Renzo | 4 | ✅ Integrado (PR #27 y #28, 11/11) |

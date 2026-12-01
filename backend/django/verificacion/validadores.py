@@ -64,6 +64,13 @@ def normalizar(texto):
 
 
 def nombres_coinciden(lectura, datos):
-    """Apellidos y nombres iguales tras normalizar; nada de "parecidos"."""
-    return (normalizar(lectura.apellidos) == normalizar(datos['apellidos'])
-            and normalizar(lectura.nombres) == normalizar(datos['nombres']))
+    """Apellidos y nombres iguales tras normalizar; nada de "parecidos".
+
+    Los espacios no cuentan: en la MRZ el espacio entre dos nombres es un '<' que el OCR a veces
+    se come («JUAN<CARLOS» → «JUANCARLOS»). Las letras y su orden tienen que ser las mismas.
+    """
+    def juntar(texto):
+        return normalizar(texto).replace(' ', '')
+
+    return (juntar(lectura.apellidos) == juntar(datos['apellidos'])
+            and juntar(lectura.nombres) == juntar(datos['nombres']))

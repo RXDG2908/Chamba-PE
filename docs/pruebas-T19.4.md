@@ -51,6 +51,34 @@ En **ningún** caso se validó con datos mal leídos: o lee bien o manda a revis
 3. **No se comparan los nombres que registró el prestador.** Solo se compara el número de DNI con el registrado y los nombres del DNI con la fuente. Un prestador registrado como «Juan Carlos Pérez Gómez» que sube su propio DNI con otro nombre queda «validado». Como la verificación nunca aprueba sola, el administrador debe mirar el nombre al aprobar; conviene mostrar los dos nombres lado a lado en su panel o agregar el motivo `nombre_registrado_distinto`.
 4. Cada lectura tarda unos **6 s** en CPU (más la primera carga del modelo). La pantalla ya muestra «Validando…».
 
+## Respuesta al hallazgo 1: fotos de celular (30/11, Renzo · impedimento 24)
+
+Si la foto original no se lee, se prueban otras versiones del reverso, de una en una:
+
+1. **Original**, como llegó.
+2. **Preparada**, solo si le hace falta: se endereza (se busca el ángulo entre −15° y 15° en que las filas de texto quedan más marcadas), se amplía a 1800 px de ancho si mide menos de 1600 y se le sube el contraste.
+3. **Al revés** (180°), solo si en las anteriores no se encontró la MRZ.
+
+Además, el dígito de control total ahora repone un `<` del relleno que el OCR leyó como otra cosa (`<<2<<`), y solo lo acepta si después el dígito cuadra. Al comparar con la fuente no cuentan los espacios: el `<` entre dos nombres a veces se pierde (`JUANCARLOS`), pero las letras y su orden tienen que ser los mismos.
+
+Con EasyOCR real, la misma muestra válida (CPU, sin GPU, con el modelo ya cargado):
+
+| Variante | Versiones leídas | Tiempo | Resultado |
+|---|---|:---:|---|
+| Original | original | 5,4 s | ✅ Validado |
+| JPEG calidad 25 | original | 5,2 s | ✅ Validado |
+| Inclinada 3° | original | 5,8 s | ✅ Validado (relleno repuesto) |
+| Inclinada 8° | original y preparada | 16,4 s | ✅ Validado (`JUANCARLOS`, coincide sin espacios) |
+| A la mitad de tamaño | original y preparada | 7,6 s | ✅ Validado |
+| A un tercio | original y preparada | 7,0 s | ✅ Validado |
+| Oscura (40 % de brillo) | original y preparada | 11,3 s | ✅ Validado |
+| Al revés | original y al revés | 11,7 s | ✅ Validado |
+| `3-borroso` | las tres | 14,0 s | Revisión manual (`mrz_ilegible`) |
+
+Lo que no cambia: nunca se valida con datos que no pasan los dígitos de control, y una foto ilegible sigue yendo a revisión manual. La foto que sale bien a la primera tarda lo mismo que antes; una mala puede tardar hasta unos 16 s («Validando…» en la pantalla). Pruebas en `verificacion/test_fotos_celular.py`: 17, la última con EasyOCR real y las 7 variantes de arriba.
+
+Siguen abiertos los hallazgos 2 (nombres largos cortados) y 3 (no se comparan los nombres registrados por el prestador): cambian a quién se manda a revisión y los decide el PO.
+
 ## Cómo correrlas
 
 ```powershell

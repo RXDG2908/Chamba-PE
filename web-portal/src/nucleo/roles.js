@@ -8,6 +8,19 @@ export const INICIO_POR_ROL = {
   administrador: '/administracion',
 }
 
+/**
+ * Adónde ir después de iniciar sesión. Vuelve a la página que se pidió solo si la cuenta que entra
+ * puede verla: al cerrar sesión en una pantalla de otro rol (p. ej. un prestador en /solicitudes) y
+ * entrar con una cuenta de cliente, iría a «sin acceso». `estado` es el state que deja RutaPrivada
+ * ({ desde, roles }) o un enlace público ({ desde, volverCon }, sin roles: lo ve cualquiera).
+ */
+export function destinoTrasIngresar(estado, rol) {
+  const inicio = INICIO_POR_ROL[rol] || '/'
+  if (!estado?.desde) return { ruta: inicio }
+  if (Array.isArray(estado.roles) && !estado.roles.includes(rol)) return { ruta: inicio }
+  return { ruta: estado.desde, state: estado.volverCon }
+}
+
 // Rutas de la sección «Verificación» del prestador: comparten un submenú propio.
 export const SUBMENU_VERIFICACION = [
   ['/prestador/verificacion', 'Resumen'],

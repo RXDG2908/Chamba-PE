@@ -91,6 +91,9 @@ MediaPipe (`src/assets/face_landmarker.task`, 3,7 MB) y su WebAssembly se sirven
 1. Cada integrante que acepte crea una carpeta con su nombre y pone la foto de su DNI recortada y 2 o 3 selfies.
 2. `python manage.py calibrar_umbral_facial <carpeta>`: compara todos los pares y muestra cuántos de la misma
    persona y de personas distintas quedarían verificados, en revisión o rechazados, y propone umbrales.
+   El de verificación queda 0,05 por encima del impostor más parecido (ningún impostor verificado), sin bajar de
+   0,363; puede quedar por debajo del 0,45 actual. El de rechazo queda 0,05 por debajo del par más bajo de la misma
+   persona (ninguna persona real rechazada).
 3. Se ponen en `UMBRAL_FACIAL_VERIFICADO` y `UMBRAL_FACIAL_RECHAZO`. Las fotos no salen de la carpeta ni se guardan.
 
 ## Límites conocidos

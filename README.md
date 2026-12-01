@@ -59,7 +59,7 @@ Proyecto Integrador — Diseño y Desarrollo de Software · IV ciclo · Tecsup 2
 | HU-13 Suspensión y bloqueo · HU-21 Consentimiento y eliminación de datos | ✅ En `main` |
 | HU-20 Reconocimiento facial | 🟡 En `main` (OpenCV SFace); falta calibrar el umbral con fotos del equipo (T20.4) |
 | HU-19 Escaneo del DNI | 🟡 En `main` con sus pruebas (T19.4); con OCR real muchas fotos pasan a revisión manual ([impedimento 24](AVANCES.md)) |
-| HU-8 Notificaciones push | 🟡 En `main`; falta medir la entrega real en menos de 5 s (T8.3) |
+| HU-8 Notificaciones push | ✅ En `main`; push real medido en un celular: 30/30 avisos en menos de 5 s, con la pantalla apagada incluida ([T8.3](docs/pruebas-T8.3.md)) |
 | App Android | 🟡 Búsqueda con Google Maps, registro por pasos, y solicitudes y perfil en la API de Django (lo mismo que ve la web): Firebase queda solo para la identidad (proyecto del equipo `chamba-pe-c043f`). Falta recorrer el alta con una cuenta real y probar en teléfono físico ([pendientes](docs/android-reparto.md)) |
 
 <p align="center"><img src="docs/graficos/pruebas-automatizadas.svg" alt="Pruebas automatizadas: Django 478, Playwright 115, Spring Boot 58 y Android 42, todas pasan" width="720"></p>

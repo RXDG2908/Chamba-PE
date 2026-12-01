@@ -10,14 +10,14 @@ Reglas de reparto y flujo de trabajo en [PLAN_EQUIPO.md](PLAN_EQUIPO.md). Detall
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | [1](#sprint-1--0110--14102026) | 01/10 – 14/10/2026 | HU-1 a HU-4 | 13 | 30 h | ✅ Cerrado (26 de 30 h) |
 | [2](#sprint-2--1510--28102026) | 15/10 – 28/10/2026 | HU-5 a HU-9 | 13 | 30 h | ✅ Cerrado el 28/10: 15 de 23 h (HU-5, HU-6 y HU-9 completas) |
-| [3](#sprint-3--2910--11112026) | 29/10 – 11/11/2026 | HU-19, HU-20, HU-21, HU-13 | 13 | 28 h | 🟡 Plan aprobado de 24 h ([ver](#plan-aprobado-del-sprint-3)): al 11/11 cerró con 7 de 24 h integradas ([burndown](#burndown-de-trabajo-asignado-reserva-separada)). Al 30/11: HU-19, HU-21 y HU-13 en `main`; HU-20 a falta de T20.4 (2 h) y HU-8 de T8.3 (2 h). Retrospectiva por completar |
+| [3](#sprint-3--2910--11112026) | 29/10 – 11/11/2026 | HU-19, HU-20, HU-21, HU-13 | 13 | 28 h | 🟡 Plan aprobado de 24 h ([ver](#plan-aprobado-del-sprint-3)): al 11/11 cerró con 7 de 24 h integradas ([burndown](#burndown-de-trabajo-asignado-reserva-separada)). Al 30/11: HU-19, HU-21 y HU-13 en `main`; HU-20 a falta de T20.4 (2 h); HU-8 completa el 30/11 (#85). Retrospectiva por completar |
 | [4](#sprint-4--1211--25112026) | 12/11 – 25/11/2026 | HU-10, HU-11, HU-12 | 12 | 26 h | ✅ Cerrado el 25/11 con 26 de 26 h (HU-10, HU-11 y HU-12 completas). Retrospectiva por completar |
 | [—](#backlog-futuro) | — | HU-14 a HU-18 | 11 | 30 h | 📦 Backlog futuro |
 
 
 > **Actualización aprobada del 29/10/2026:** la fila de S3 del calendario y la plantilla original se conservan como referencia histórica. El compromiso vigente es el [Plan aprobado del Sprint 3](#plan-aprobado-del-sprint-3): 24 h de trabajo (3 ya integradas) y 6 h de reserva. HU-13/HU-20 quedan fuera del compromiso inicial; no se suman las estimaciones anteriores.
 
-> 🔎 **Auditoría del SM (30/11):** 110 de 114 h en `main` (~97 %), 14 de 16 historias completas. Faltan **T8.3** (2 h, repetir el push con la pantalla apagada) y **T20.4** (2 h, calibrar el umbral facial: la selfie del mismo titular da 44,7 % con umbral 0,45). Detalle en [AVANCES.md](AVANCES.md#estado-global-del-proyecto--auditoría-del-3011).
+> 🔎 **Auditoría del SM (30/11):** 110 de 114 h en `main` (~97 %), 14 de 16 historias completas. Faltan **T8.3** (2 h, repetir el push con la pantalla apagada) y **T20.4** (2 h, calibrar el umbral facial: la selfie del mismo titular da 44,7 % con umbral 0,45). Detalle en [AVANCES.md](AVANCES.md#estado-global-del-proyecto--auditoría-del-3011). **Actualización del mismo día:** T8.3 se cerró con el #85 (30/30 avisos en < 5 s, pantalla apagada incluida): quedan 112 de 114 h y solo falta T20.4.
 
 ### Cambios respecto al Lab 07
 
@@ -300,7 +300,7 @@ Decisión del Product Owner del 28/10: HU-8 pasa completa porque T8.1 no se empe
 |:---:|:---:|---|:---:|:---:|---|---|
 | HU-8 | T8.1 | Integrar notificaciones push (Firebase Cloud Messaging) | Backend | 3 | Luis Abad | Sin código |
 | | T8.2 | Recepción de la notificación y pantalla aceptar/rechazar | Frontend | 2 | Luis Abad | Sin código; depende de T8.1 |
-| | T8.3 | Pruebas de entrega de notificaciones (< 5 s) | Pruebas | 2 | David Valcarcel | Base parcial: 7 pruebas de la bandeja del prestador en `servicios/test_notificaciones.py`; falta la prueba del push. 🟡 30/11: push real medido en celular con el #65 (10/10 < 5 s); falta repetirlo con la pantalla apagada |
+| | T8.3 | Pruebas de entrega de notificaciones (< 5 s) | Pruebas | 2 | David Valcarcel | Base parcial: 7 pruebas de la bandeja del prestador en `servicios/test_notificaciones.py`. ✅ 30/11: push real 30/30 en < 5 s (pantalla apagada incluida) y el aviso abre el detalle ([informe](docs/pruebas-T8.3.md)) |
 | | | **Total** | | **7** | | |
 
 > ⚠️ **Capacidad:** con HU-8 el Sprint 3 suma 35 h (28 + 7) para 30 h de capacidad. Se ajusta en el Sprint Planning del 29/10. Propuesta: HU-13 (suspensión y bloqueo, 4 h) pasa al Sprint 4, que tiene 4 h de holgura, y queda 1 h de sobrecarga a vigilar en el Daily.
@@ -477,7 +477,7 @@ Los identificadores S3-MAPA-R, S3-MAPA-I y S3-CERT-16 son etiquetas de seguimien
 | Heredado pendiente | S3-MAPA-R · T7.1/T7.2 | Revisar #14/#16 y regresiones con roles, disponibilidad y verificación | David | 1 | Pendiente |
 | Heredado pendiente | S3-MAPA-I · T7.1/T7.2 | Ajustes de revisión e integración del mapa, sin reconstruir lo implementado | Luis | 1 | ✅ #14/#16 (04/11) y #33 (05/11) |
 | Heredado con avance local | T8.1 + T8.2 · HU-8 | Completar escenarios, revisión y preparación de integración del backend push y frontend responsive existentes | Luis | 2 | ✅ #37 unido (12/11) |
-| Heredado parcial | T8.3 · HU-8 | Validación cruzada de push real, repetición de medidas y evidencia; revisar base #22 | David | 2 | 🟡 Base de bandeja; push pendiente de validación |
+| Heredado parcial | T8.3 · HU-8 | Validación cruzada de push real, repetición de medidas y evidencia; revisar base #22 | David | 2 | ✅ 30/11: push real 30/30 en < 5 s y el aviso abre el detalle ([informe](docs/pruebas-T8.3.md)) |
 | Deuda heredada | S3-CERT-16 | Corregir carga de certificados: sesión, rol, propiedad desde el usuario, CSRF y regresiones; retirar expectedFailure cuando corresponda | David | 2 | Pendiente |
 | Nuevo | T19.1 · HU-19 | Pantalla de escaneo del DNI con cámara en React responsive | Renzo | 3 | ✅ Integrado (PR #27 y #28, 11/11) |
 | Nuevo | T19.2 · HU-19 | OCR: extraer número/nombres y recortar foto | Renzo | 4 | ✅ Integrado (PR #27 y #28, 11/11) |
@@ -589,7 +589,7 @@ La línea ideal es referencia de planificación para 24 h en 10 días hábiles; 
 
 > 🔎 **Burndown real completado por el SM (30/11)** con las fechas de unión de los PR en `main` (hora de Lima). 04/11: S3-MAPA-R (1 h, #14 y #16 vía #30). 05/11: S3-CERT-16 (2 h, #29) y S3-MAPA-I (1 h, #33). Del 06/11 al 11/11 no se unió ninguna tarea del compromiso: **el Sprint 3 cerró con 7 de 24 h integradas y 17 h pendientes** (T19.1–T19.3 9 h, T8.1/T8.2 2 h, T8.3 2 h, T19.4 2 h, T21.1/T21.2 2 h). La reserva de 6 h queda sin consumo registrado.
 >
-> **Integradas después del cierre del Sprint 3:** 12/11 T19.1–T19.3 (#27, #28) y T8.1/T8.2 (#37) → 6 h; 21/11 T21.1/T21.2 (#38) → 4 h; 24/11 T19.4 (#46) → 2 h. Al 30/11 solo queda **T8.3 (2 h)**.
+> **Integradas después del cierre del Sprint 3:** 12/11 T19.1–T19.3 (#27, #28) y T8.1/T8.2 (#37) → 6 h; 21/11 T21.1/T21.2 (#38) → 4 h; 24/11 T19.4 (#46) → 2 h. El 30/11 entra T8.3 (#85, 2 h): **compromiso del Sprint 3 completo**.
 
 No mezclar horas estimadas retiradas al completar tareas con horas reales gastadas. Registrar por separado cualquier reestimación o uso de reserva y mantener el límite de 10 h por integrante.
 

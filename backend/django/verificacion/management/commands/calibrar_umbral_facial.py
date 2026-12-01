@@ -16,6 +16,9 @@ from django.core.management.base import BaseCommand, CommandError
 
 from verificacion import facial
 
+# Umbral de similitud coseno que sugiere el autor de SFace para «misma persona» (fotos de calidad).
+SFACE_MISMA_PERSONA = 0.363
+
 
 def clasificar(similitud, verificado, rechazo):
     if similitud >= verificado:
@@ -58,8 +61,10 @@ class Command(BaseCommand):
             self.stdout.write(f'{titulo}: {len(valores)} pares, similitud mín {min(valores):.3f} · '
                               f'máx {max(valores):.3f} → {conteo}')
         if mismas and distintas:
-            # Ningún impostor verificado: el umbral de verificación queda por encima del impostor más parecido.
-            propuesto_verificado = round(max(max(distintas) + 0.05, verificado), 3)
+            # Ningún impostor verificado: el umbral de verificación queda 0,05 por encima del impostor más
+            # parecido. Puede bajar del actual (el mismo titular dio 44,7 % con 0,45 en el celular), pero nunca
+            # por debajo de lo que sugiere el autor de SFace para «misma persona».
+            propuesto_verificado = round(max(max(distintas) + 0.05, SFACE_MISMA_PERSONA), 3)
             # Ninguna persona real rechazada: el de rechazo queda por debajo de su par más bajo.
             propuesto_rechazo = round(min(min(mismas) - 0.05, rechazo), 3)
             self.stdout.write(self.style.SUCCESS(

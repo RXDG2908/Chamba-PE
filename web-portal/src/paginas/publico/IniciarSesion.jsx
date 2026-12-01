@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { enviarJson } from '../../nucleo/api.js'
 import './RegistroPrestador.css'
 import '../../estilos/Cuenta.css'
-import { INICIO_POR_ROL } from '../../nucleo/roles.js'
+import { destinoTrasIngresar } from '../../nucleo/roles.js'
 import { LogIn } from 'lucide-react'
 
 // Pantalla a la que va cada rol después de iniciar sesión.
@@ -56,8 +56,11 @@ function IniciarSesion({ usuario, alIniciar }) {
     }
   }
 
-  // Con la sesión iniciada vuelve a la página que pidió o a la de su rol.
-  if (usuario) return <Navigate to={state?.desde || INICIO_POR_ROL[usuario.rol] || '/'} state={state?.volverCon} replace />
+  // Con la sesión iniciada vuelve a la página que pidió (si su rol puede verla) o a la de su rol.
+  if (usuario) {
+    const destino = destinoTrasIngresar(state, usuario.rol)
+    return <Navigate to={destino.ruta} state={destino.state} replace />
+  }
 
   return (
     <form className="registro cuenta" onSubmit={enviar} noValidate>

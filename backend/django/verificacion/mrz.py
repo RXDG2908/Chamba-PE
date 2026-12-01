@@ -87,6 +87,19 @@ def leer_fecha(texto, es_nacimiento):
         raise ErrorMrz('mrz_invalida')
 
 
+def cuadra(campo, control):
+    return control.isdigit() and digito_control(campo) == int(control)
+
+
+def campo_total(l1, l2):
+    return l1[5:30] + l2[0:7] + l2[8:15] + l2[18:29]
+
+
+def quitar_sueltos(relleno):
+    """Un carácter solo entre dos '<' dentro del relleno vuelve a ser '<'."""
+    return re.sub(r'(?<=<)[^<](?=<)', '<', relleno)
+
+
 def interpretar(textos):
     """Lee la MRZ, comprueba todos sus dígitos de control y devuelve la Lectura."""
     l1, l2, l3 = buscar_lineas(textos)
@@ -104,10 +117,15 @@ def interpretar(textos):
         (numero_doc, control_doc),
         (nacimiento, control_nac),
         (vencimiento, control_ven),
-        (l1[5:30] + l2[0:7] + l2[8:15] + l2[18:29], control_total),
     ]
     for campo, control in controles:
-        if not control.isdigit() or digito_control(campo) != int(control):
+        if not cuadra(campo, control):
+            raise ErrorMrz('mrz_invalida')
+    # El dígito total cubre también los datos opcionales, que en el DNI son relleno '<'. Si el
+    # OCR leyó un '<' suelto como otra cosa ('<<2<<'), se repone y el dígito total lo confirma.
+    if not cuadra(campo_total(l1, l2), control_total):
+        l1, l2 = l1[:15] + quitar_sueltos(l1[15:]), l2[:18] + quitar_sueltos(l2[18:29]) + l2[29:]
+        if not cuadra(campo_total(l1, l2), control_total):
             raise ErrorMrz('mrz_invalida')
 
     dni = a_numeros(numero_doc.replace('<', ''))

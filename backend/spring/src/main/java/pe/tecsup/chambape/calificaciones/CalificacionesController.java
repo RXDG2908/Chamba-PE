@@ -40,6 +40,7 @@ public class CalificacionesController {
         List<Solicitudes.Solicitud> suyas = solicitudes.delCliente(cliente.id());
         Map<Long, CalificacionesService.Calificacion> calificaciones =
             servicio.deSolicitudes(suyas.stream().map(Solicitudes.Solicitud::id).toList());
+        Map<Long, Integer> noLeidos = servicio.noLeidos(cliente.id(), suyas.stream().map(Solicitudes.Solicitud::id).toList());
         return suyas.stream().map(s -> {
             CalificacionesService.Calificacion calificacion = calificaciones.get(s.id());
             Map<String, Object> prestador = new LinkedHashMap<>();
@@ -56,6 +57,7 @@ public class CalificacionesController {
             cuerpo.put("calificacion", calificacion == null ? null : calificacion(calificacion));
             cuerpo.put("puede_calificar", "finalizada".equals(s.estado()) && calificacion == null);
             cuerpo.put("historial", SolicitudesController.historial(s));
+            cuerpo.put("no_leidos", noLeidos.getOrDefault(s.id(), 0));
             return cuerpo;
         }).toList();
     }

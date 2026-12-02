@@ -203,6 +203,32 @@ class MisServiciosTests(BaseCalificacion):
         self.assertEqual([h['estado'] for h in por_id[solicitud.id]['historial']], ['aceptada', 'en_camino'])
         self.assertEqual(set(por_id[solicitud.id]['historial'][0]), {'estado', 'estado_display', 'fecha'})
 
+    def test_cuenta_los_mensajes_no_leidos_del_prestador(self):
+        # Globo del ícono del chat: solo cuenta lo que mandó el prestador y el cliente no abrió.
+        solicitud = self.crear_solicitud(Solicitud.Estado.ACEPTADA)
+        chat = reverse('chat_solicitud', args=[solicitud.id])
+
+        def escribir(usuario, texto):
+            self.client.force_login(usuario)
+            self.assertEqual(self.client.post(chat, {'texto': texto}, content_type='application/json').status_code, 201)
+
+        def no_leidos():
+            self.client.force_login(self.cliente)
+            return self.client.get(reverse('mis_servicios')).json()[0]['no_leidos']
+
+        escribir(self.cliente, 'Hola')
+        escribir(self.prestador.usuario, 'Voy en camino')
+        escribir(self.prestador.usuario, 'Llego en 10')
+        self.assertEqual(no_leidos(), 2)
+        self.client.force_login(self.prestador.usuario)
+        self.client.get(chat)  # el prestador lee lo del cliente; el globo del cliente no cambia
+        self.assertEqual(no_leidos(), 2)
+        self.client.force_login(self.cliente)
+        self.client.get(chat)  # el cliente abre el chat
+        self.assertEqual(no_leidos(), 0)
+        escribir(self.prestador.usuario, 'Ya llegué')
+        self.assertEqual(no_leidos(), 1)
+
     def test_prestador_no_ve_mis_servicios(self):
         self.client.force_login(self.prestador.usuario)
         self.assertEqual(self.client.get(reverse('mis_servicios')).status_code, 403)

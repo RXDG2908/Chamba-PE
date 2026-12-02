@@ -30,7 +30,55 @@
 .chat-escribir .enviar { color: var(--verde, #16734f); }
 .chat-escribir .enviar:disabled { opacity: .4; cursor: default; }
 .chat-cerrado { margin: 0; padding: 10px; text-align: center; font-size: 13px; color: var(--texto-suave, #5a6b62); border-top: 1px solid var(--borde, #dfe7e2); }
-.boton-chat { display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 480px) {
-  .chat-flotante { right: 0; left: 0; width: auto; max-width: none; height: 75vh; border-radius: 12px 12px 0 0; }
+.boton-chat { display: inline-flex; align-items: center; gap: 12px; margin-top: 12px; }
+/* Globo de mensajes sin leer sobre el ícono, como en WhatsApp. */
+.chat-icono-globo { position: relative; display: inline-flex; }
+.globo-no-leidos {
+  position: absolute; top: -9px; right: -11px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 999px; border: 2px solid #fff;
+  background: #25a35a; color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+  animation: globo-aparece 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes globo-aparece { from { transform: scale(0.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .globo-no-leidos { animation: none; } }
+/* La flecha «Volver» solo existe en el celular. */
+.chat-volver { display: none; }
+
+/* Celular: el chat abierto ocupa toda la pantalla, como una conversación de WhatsApp. */
+@media (max-width: 600px) {
+  .chat-flotante:not(.minimizado) {
+    inset: 0; width: auto; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  .chat-flotante:not(.minimizado) .chat-volver { display: grid; }
+  .chat-flotante:not(.minimizado) .chat-minimizar, .chat-flotante:not(.minimizado) .chat-cerrar { display: none; }
+  .chat-flotante.minimizado { right: 12px; left: 12px; width: auto; max-width: none; }
+  .chat-cabecera { gap: 4px; padding: 10px 8px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .chat-avatar { width: 40px; height: 40px; font-size: 18px; }
+  .chat-nombre strong { font-size: 17px; }
+  .chat-icono { width: 42px; height: 42px; }
+  .chat-mensajes {
+    padding: 14px 12px; gap: 4px;
+    background-color: #ece5dc;
+    background-image: radial-gradient(#d9d0c3 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .chat-burbuja { max-width: 82%; padding: 6px 10px 5px; border-radius: 10px; box-shadow: 0 1px 1px #0000001a; font-size: 15.5px; line-height: 1.35; }
+  /* Mensajes seguidos del mismo lado van más juntos; al cambiar de lado, más aire. */
+  .chat-burbuja.mia + .chat-burbuja.suya, .chat-burbuja.suya + .chat-burbuja.mia { margin-top: 8px; }
+  .chat-burbuja.mia { background: #d6f2dc; color: var(--texto, #1c2b23); border-bottom-right-radius: 3px; }
+  .chat-burbuja.suya { border: 0; border-bottom-left-radius: 3px; }
+  .chat-burbuja time { font-size: 11px; color: var(--texto-suave, #5a6b62); opacity: 1; }
+  .chat-vacio { background: #ffffffd9; border-radius: 10px; padding: 10px 14px; }
+  .chat-escribir {
+    gap: 8px; padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+    border-top: 0; background: #ece5dc;
+  }
+  /* 16 px: así el navegador del celular no hace zoom al escribir. */
+  .chat-escribir input { padding: 12px 16px; font-size: 16px; background: #fff; border-color: transparent; box-shadow: 0 1px 1px #0000001a; }
+  .chat-escribir .enviar { width: 46px; height: 46px; background: var(--verde, #16734f); color: #fff; }
+  .chat-escribir .enviar:disabled { opacity: .55; }
+  .chat-telefono .boton, .chat-telefono .boton-secundario { padding: 9px 14px; }
+  /* Detrás del chat la página no se desplaza. */
+  body:has(.chat-flotante:not(.minimizado)) { overflow: hidden; }
 }

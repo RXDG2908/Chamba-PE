@@ -190,4 +190,28 @@ class ChatApiTest extends PruebaConBase {
         jdbc.update("update prestadores_prestador set telefono = '' where id = 1");
         leer(id, "token-cliente").andExpect(jsonPath("$.contraparte.telefono").value(nullValue()));
     }
+
+    @Test
+    void misServiciosCuentaLosMensajesNoLeidosDelPrestador() throws Exception {
+        long id = solicitud("aceptada");
+        enviar(id, "token-cliente", texto("Hola")).andExpect(status().isCreated());
+        enviar(id, "token-ana", texto("Voy en camino")).andExpect(status().isCreated());
+        enviar(id, "token-ana", texto("Llego en 10")).andExpect(status().isCreated());
+        // Los del propio cliente no cuentan; los dos del prestador sí.
+        misServicios().andExpect(jsonPath("$[0].no_leidos").value(2));
+        // El prestador abre el chat: el del cliente queda leído, pero el globo del cliente no cambia.
+        leer(id, "token-ana").andExpect(status().isOk());
+        misServicios().andExpect(jsonPath("$[0].no_leidos").value(2));
+        // El cliente abre el chat: el globo vuelve a cero hasta el siguiente mensaje.
+        leer(id, "token-cliente").andExpect(status().isOk());
+        misServicios().andExpect(jsonPath("$[0].no_leidos").value(0));
+        enviar(id, "token-ana", texto("Ya llegué")).andExpect(status().isCreated());
+        misServicios().andExpect(jsonPath("$[0].no_leidos").value(1));
+        assertEquals(1, jdbc.queryForObject("select count(*) from servicios_mensaje where leido = false", Integer.class));
+    }
+
+    private ResultActions misServicios() throws Exception {
+        return mvc.perform(get("/api/calificaciones/mis-servicios/").header("Authorization", "Bearer token-cliente"))
+            .andExpect(status().isOk());
+    }
 }

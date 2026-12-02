@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { enviarJson } from '../nucleo/api.js'
 import Seguimiento from './Seguimiento.jsx'
 import { ESTADOS_FINALES } from '../nucleo/etapasSeguimiento.js'
@@ -38,6 +38,15 @@ function SolicitudServicio({ prestador, rubro, ubicacion, usuario }) {
   const [error, setError] = useState('')
   // HU-11: el detalle solo lo ven el cliente y el prestador; sin cuenta, el código lo identifica.
   const codigo = useRef('')
+  const navegar = useNavigate()
+  // Cuando el prestador acepta, el cliente pasa a «Mis servicios»: ahí sigue el servicio y abre el chat.
+  const aceptada = solicitud && solicitud.estado !== 'pendiente' && solicitud.estado !== 'rechazada'
+
+  useEffect(() => {
+    if (!aceptada) return undefined
+    const temporizador = setTimeout(() => navegar('/mis-servicios', { state: { aceptada: solicitud.id } }), 2500)
+    return () => clearTimeout(temporizador)
+  }, [aceptada, solicitud?.id, navegar])
 
   useEffect(() => {
     // HU-11: se sigue consultando hasta que el servicio termine o sea rechazado.
@@ -198,7 +207,9 @@ function SolicitudServicio({ prestador, rubro, ubicacion, usuario }) {
             {ESTADOS[solicitud.estado] || solicitud.estado_display || solicitud.estado}
           </p>
           <Seguimiento estado={solicitud.estado} historial={solicitud.historial} />
-          {!ESTADOS_FINALES.includes(solicitud.estado) && <p>Consultaremos el estado automáticamente cada 5 segundos.</p>}
+          {aceptada
+            ? <p className="aviso-redireccion">Te llevamos a <Link to="/mis-servicios" state={{ aceptada: solicitud.id }}>Mis servicios</Link> para seguir el servicio y chatear con el prestador…</p>
+            : !ESTADOS_FINALES.includes(solicitud.estado) && <p>Consultaremos el estado automáticamente cada 5 segundos.</p>}
           {error && <p className="error-solicitud" role="alert">{error}</p>}
         </div>
       )}

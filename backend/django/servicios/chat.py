@@ -70,6 +70,8 @@ class ChatSolicitudView(APIView):
                 'nombre': solicitud.prestador.nombre_publico,
                 'telefono': (solicitud.prestador.telefono or None) if activo else None,
             }
+        # Abrir el chat es leerlo: lo que mandó la otra parte deja de contar en el globo de no leídos.
+        solicitud.mensajes.filter(leido=False).exclude(autor=request.user).update(leido=True)
         respuesta = Response({
             'solicitud': solicitud.id,
             'estado': solicitud.estado,

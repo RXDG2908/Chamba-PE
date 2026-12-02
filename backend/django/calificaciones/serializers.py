@@ -47,12 +47,13 @@ class MiServicioSerializer(serializers.ModelSerializer):
     puede_calificar = serializers.SerializerMethodField()
     # HU-11: la línea de etapas de «Mis servicios» muestra la hora de cada una (hallado en T11.3).
     historial = CambioEstadoSerializer(many=True, read_only=True)
+    no_leidos = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Solicitud
         fields = [
             'id', 'prestador', 'rubro', 'descripcion', 'estado', 'estado_display',
-            'creada', 'calificacion', 'puede_calificar', 'historial',
+            'creada', 'calificacion', 'puede_calificar', 'historial', 'no_leidos',
         ]
 
     def get_prestador(self, solicitud):

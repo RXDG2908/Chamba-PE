@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { enviarJson } from '../../nucleo/api.js'
 import Seguimiento from '../../componentes/Seguimiento.jsx'
 import { ESTADOS_CON_CHAT, ESTADOS_FINALES } from '../../nucleo/etapasSeguimiento.js'
@@ -95,6 +95,8 @@ function MisServicios() {
   const [servicios, setServicios] = useState([])
   const [estado, setEstado] = useState('cargando') // cargando | listo | fallo
   const [chat, setChat] = useState(null)
+  // Llega desde la búsqueda cuando el prestador acepta: esa tarjeta se resalta y se muestra arriba.
+  const aceptada = useLocation().state?.aceptada
 
   const enCurso = servicios.some((s) => !ESTADOS_FINALES.includes(s.estado))
 
@@ -128,6 +130,17 @@ function MisServicios() {
     }
   }, [estado, enCurso])
 
+  useEffect(() => {
+    if (estado !== 'listo' || !aceptada) return
+    document.getElementById(`servicio-${aceptada}`)?.scrollIntoView({ block: 'center' })
+  }, [estado, aceptada])
+
+  const abrirChat = (s) => {
+    setChat({ id: s.id, titulo: s.prestador.nombre })
+    // Al abrirlo se leen: el globo se apaga ya, sin esperar la siguiente consulta.
+    setServicios((actuales) => actuales.map((x) => (x.id === s.id ? { ...x, no_leidos: 0 } : x)))
+  }
+
   const registrarCalificacion = (id, calificacion) => {
     setServicios((actuales) => actuales.map((s) => (
       s.id === id ? { ...s, calificacion, puede_calificar: false } : s
@@ -147,6 +160,11 @@ function MisServicios() {
         sola cada 5 segundos). Cuando un servicio queda Finalizado puedes calificarlo
         una sola vez, de 1 a 5 estrellas.
       </p>
+      {aceptada && servicios.some((s) => s.id === aceptada) && (
+        <p className="aviso-aceptada" role="status">
+          El prestador aceptó tu solicitud #{aceptada}. Sigue aquí su avance y coordina los detalles por el chat.
+        </p>
+      )}
       {servicios.length === 0 && (
         <p className="vacio">
           Aún no tienes solicitudes. <Link to="/resultados">Busca un servicio</Link> con tu sesión iniciada para
@@ -155,7 +173,7 @@ function MisServicios() {
       )}
       <ul className="lista-servicios">
         {servicios.map((s) => (
-          <li key={s.id} className="servicio">
+          <li key={s.id} id={`servicio-${s.id}`} className={`servicio${s.id === aceptada ? ' recien-aceptada' : ''}`}>
             <div className="servicio-cabecera">
               <div>
                 <h3>{s.prestador.nombre}</h3>
@@ -168,7 +186,8 @@ function MisServicios() {
             {s.descripcion && <p className="servicio-descripcion">{s.descripcion}</p>}
             <Seguimiento estado={s.estado} historial={s.historial} />
             {ESTADOS_CON_CHAT.includes(s.estado) && (
-              <BotonChat alAbrir={() => setChat({ id: s.id, titulo: s.prestador.nombre })} />
+              <BotonChat alAbrir={() => abrirChat(s)}
+                noLeidos={chat?.id === s.id ? 0 : (Number.isInteger(s.no_leidos) ? s.no_leidos : 0)} />
             )}
             {s.calificacion && (
               <div className="calificacion-dada">

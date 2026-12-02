@@ -414,7 +414,7 @@ a.fs{text-decoration:none;color:inherit}
         </div>
         <div class="door l">
           <div class="plate code" id="isoCode">CHPU 202602</div>
-          <div class="plate data">MAX. GROSS &nbsp;21 HU<br>TARE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;62 SP<br>NET &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;818 PRUEBAS</div>
+          <div class="plate data">MAX. GROSS &nbsp;21 HU<br>TARE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;62 SP<br>NET &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;836 PRUEBAS</div>
           <span class="stencil">CHAMBA</span>
         </div>
         <div class="door r">
@@ -427,12 +427,12 @@ a.fs{text-decoration:none;color:inherit}
     <div class="stats">
       <div class="stat"><b data-count="8">8</b><span>contenedores en la arquitectura</span></div>
       <div class="stat"><b data-count="21">21</b><span>historias de usuario · 62 SP</span></div>
-      <div class="stat"><b data-count="818">818</b><span>pruebas automáticas · Django y Spring corridos el 30/11</span></div>
-      <div class="stat"><b data-count="81">81</b><span>pull requests revisados y unidos</span></div>
+      <div class="stat"><b data-count="836">836</b><span>pruebas automáticas · Django 545 OK (01/12), Spring 85/85 (30/11)</span></div>
+      <div class="stat"><b data-count="87">87</b><span>pull requests unidos a main</span></div>
     </div>
     <div class="suites" aria-label="Pruebas por parte del sistema">
-      <div class="suite-bar"><i style="--w:64.4%;--c:#2BA977"></i><i style="--w:15.4%;--c:#2BB3D9"></i><i style="--w:10.4%;--c:#6DB33F"></i><i style="--w:9.8%;--c:#3DDC84"></i></div>
-      <div class="suite-lg"><span style="--c:#2BA977">Django 527</span><span style="--c:#2BB3D9">Playwright 126</span><span style="--c:#6DB33F">Spring 85</span><span style="--c:#3DDC84">Android 80</span></div>
+      <div class="suite-bar"><i style="--w:65.2%;--c:#2BA977"></i><i style="--w:15.1%;--c:#2BB3D9"></i><i style="--w:10.2%;--c:#6DB33F"></i><i style="--w:9.5%;--c:#3DDC84"></i></div>
+      <div class="suite-lg"><span style="--c:#2BA977">Django 545</span><span style="--c:#2BB3D9">Playwright 126</span><span style="--c:#6DB33F">Spring 85</span><span style="--c:#3DDC84">Android 80</span></div>
     </div>
     <div class="team"><span><b>Renzo León</b> · Scrum Master</span><span><b>Luis Abad</b> · Desarrollo</span><span><b>David Valcarcel</b> · Product Owner</span></div>
   </div>
@@ -524,7 +524,7 @@ const NODES={
    summary:'Firebase se usa para dos cosas: la identidad de quien entra desde la app Android (Firebase Auth) y los avisos push al prestador cuando le llega una solicitud (Cloud Messaging). Los datos del negocio no viven aquí: están en la base compartida.',
    techs:[['firebase','Firebase Auth','BOM 35.2.0','Ingreso desde la app; entrega un ID token (JWT)'],['fcm','Cloud Messaging (FCM)','firebase 13.1 (web)','Push al navegador y al teléfono del prestador'],['sw','Service worker','firebase-messaging-sw.js','Recibe el push aunque la pestaña esté cerrada'],['python','firebase-admin','6.5+','Django verifica tokens y envía avisos'],['jwt','Nimbus JOSE + JWT','9.40','Spring valida el ID token con las claves públicas de Google']],
    parts:[{n:'TokenFCM',d:'Tabla con el token de avisos de cada dispositivo.',tags:['servicios']},{n:'FiltroFirebase.java',d:'Lee el Bearer token de la app y arma el usuario.',tags:['Spring']},{n:'push-worker.js',d:'Muestra la notificación en el navegador.',tags:['web']},{n:'Meta T8.3',d:'Que el aviso llegue en menos de 5 segundos.',tags:['HU-8']}],
-   facts:['El token de la app se intercambia por la misma cuenta que usa la web (<b>/api/usuarios/login-firebase/</b> y <b>vincular/</b>).','Medido en un Galaxy A13 (26/11): <b>20 de 20 avisos</b> llegaron en menos de 5 s; mediana de <b>0,67 s</b> con la app abierta y 0,80 s en segundo plano.']},
+   facts:['El token de la app se intercambia por la misma cuenta que usa la web (<b>/api/usuarios/login-firebase/</b> y <b>vincular/</b>).','Medido en un Galaxy A13 (30/11): <b>30 de 30 avisos</b> en menos de 5 s, también con la pantalla apagada (mediana <b>0,57 s</b>; 0,60 s en segundo plano y 0,63 s con la app abierta; máximo 1,85 s).']},
  leyenda:null,
  web:{name:'Portal web',kind:'Cliente',c:'#2BB3D9',logo:'react',area:'2 / 1',blurb:'Una sola web para cliente, prestador y administración',chips:['react','vite','router','mediapipe'],
    summary:'Aplicación React con pantallas separadas por rol. El visitante busca y ve el mapa; el cliente pide y sigue sus servicios; el prestador recibe solicitudes y se verifica; el administrador revisa documentos y cuentas.',
@@ -536,7 +536,7 @@ const NODES={
    summary:'El backend principal y dueño de la base de datos: define las tablas y sus migraciones. Maneja cuentas y roles, la revisión del administrador, la verificación de identidad y también expone búsqueda, solicitudes y calificaciones.',
    techs:[['python','Python','3.12','Lenguaje del backend y de la IA'],['django','Django','6.1','Modelos, migraciones, sesiones y admin'],['drf','Django REST Framework','3.16','API JSON y permisos por rol'],['cors','django-cors-headers','4.4','Permite al portal web en otro puerto'],['firebase','firebase-admin','6.5+','Verifica tokens y envía push'],['easyocr','EasyOCR','1.7','Lee la MRZ del DNI'],['opencv','OpenCV','4.8','YuNet + SFace para comparar rostros'],['pillow','Pillow','10+','Procesa las fotos subidas']],
    parts:[{n:'prestadores',d:'Perfil del prestador, rubros y cobertura.',tags:['Prestador','Rubro']},{n:'usuarios',d:'Cuentas, login con roles, perfil y disponibilidad.',tags:['Perfil']},{n:'servicios',d:'Solicitudes, historial de estados y chat.',tags:['Solicitud','CambioEstado','Mensaje','TokenFCM']},{n:'calificaciones',d:'Estrellas de 1 a 5 y promedio del prestador.',tags:['Calificacion']},{n:'certificaciones',d:'Documentos que acreditan el oficio.',tags:['CertificacionPrestador']},{n:'verificacion',d:'DNI, selfie, consentimiento y eliminación de datos.',tags:['IntentoDni','IntentoFacial','Consentimiento']},{n:'administracion',d:'Revisión de documentos y sanciones.',tags:['RevisionDocumento','SancionCuenta']},{n:'ia',d:'Recomendación del prestador por puntaje.',tags:['HU-10']}],
-   tests:[527,'pruebas de Django · 527 OK'],
+   tests:[545,'pruebas de Django · 545 OK'],
    sample:['Rutas principales',`<span class="k">POST</span> /api/usuarios/login/
 <span class="k">GET</span>  /api/usuarios/yo/
 <span class="k">POST</span> /api/verificacion/dni/

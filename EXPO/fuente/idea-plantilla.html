@@ -26,6 +26,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
 h1,h2,h3{margin:0;text-wrap:balance}
 p{margin:0}
+::selection{background:#F7C07A;color:#13211A}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 #deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--bg);overflow:hidden}
@@ -247,7 +248,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .scr .stars{display:flex;gap:8px;justify-content:center;font-size:40px;color:#C9D3CD}
 .scr .stars span{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) both}
 .scr .stars span.y{color:var(--accent)}
-@keyframes starpop{from{transform:scale(.3) rotate(-30deg);opacity:0}}
+@keyframes starpop{from{transform:scale(.6) rotate(-20deg);opacity:0}}
 
 /* ---------- 6 prestador ---------- */
 .prov{display:grid;grid-template-columns:1fr 1fr;gap:22px}
@@ -441,20 +442,20 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 /* ---------- base de datos ---------- */
 .db{display:grid;grid-template-columns:1fr 330px;gap:22px;min-height:0}
-.er{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 34px;align-content:start}
+.er{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 30px;align-content:start}
 .er svg.fk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
 .er svg.fk path{fill:none;stroke:#B9C7BF;stroke-width:1.6;transition:stroke .2s,stroke-width .2s,opacity .2s}
 .er.dim svg.fk path{opacity:.12}
 .er svg.fk path.hl{stroke:var(--accent);stroke-width:2.6;opacity:1}
-.ercol{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
-.ercol>h4{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ercol{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.ercol>h4{margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .tb{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;transition:border-color .2s,box-shadow .2s,opacity .2s,transform .2s var(--eo)}
 .tb:hover,.tb.hl{border-color:var(--tc);box-shadow:0 8px 22px -12px var(--tc)}
 .er.dim .tb:not(.hl){opacity:.35}
-.tb .th{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;background:color-mix(in srgb,var(--tc) 14%,#fff);font-family:var(--f-mono);font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--tc) 75%,#000)}
-.tb .th small{font-family:var(--f);font-size:11px;font-weight:800;opacity:.8}
-.tb ul{list-style:none;margin:0;padding:5px 10px 7px;display:grid;gap:1px}
-.tb li{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .th{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 11px;background:color-mix(in srgb,var(--tc) 14%,#fff);font-family:var(--f-mono);font-size:14.5px;font-weight:700;color:color-mix(in srgb,var(--tc) 75%,#000)}
+.tb .th small{font-family:var(--f);font-size:13px;font-weight:800}
+.tb ul{list-style:none;margin:0;padding:5px 11px 7px;display:grid;gap:1px}
+.tb li{font-family:var(--f-mono);font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb li b{color:var(--fg);font-weight:700}
 .tb li.k::before{content:"→ ";color:var(--accent-ink)}
 .dbside{display:flex;flex-direction:column;gap:12px}
@@ -473,7 +474,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ctab:active{transform:scale(.98)}
 .ctab .lang{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:13px;color:#fff;flex:none}
 .ctab b{display:block;font-size:17px;line-height:1.2}
-.ctab small{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.ctab>div{min-width:0}
+.ctab small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 .ctab.on{border-color:var(--brand);background:var(--soft);transform:translateX(6px)}
 .cview{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .editor{background:#0F1A15;border-radius:16px;overflow:hidden;box-shadow:0 26px 50px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;min-height:0}
@@ -482,9 +484,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .editor .bar i:nth-child(1){background:#F28B7D}.editor .bar i:nth-child(2){background:#F5C451}.editor .bar i:nth-child(3){background:#6CC48E}
 .editor .bar span{margin-left:8px}
 .editor .bar em{margin-left:auto;font-style:normal;color:#F7C07A}
-.editor pre{margin:0;padding:12px 0;font-family:var(--f-mono);font-size:14px;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;line-height:1.55;color:#DCEBE3;overflow:hidden}
-.editor .ln{display:block;padding:0 18px 0 0;white-space:pre;animation:lnin .32s var(--eo) both;animation-delay:calc(var(--i) * 16ms)}
-.editor .ln::before{content:attr(data-n);display:inline-block;width:52px;padding-right:14px;text-align:right;color:#4E6A5C;user-select:none}
+.editor pre{margin:0;padding:10px 0;font-family:var(--f-mono);font-size:14px;line-height:1.5!important;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;line-height:1.55;color:#DCEBE3;overflow:hidden}
+.editor .ln{display:grid;grid-template-columns:66px 1fr;padding:0 18px 0 0;animation:lnin .32s var(--eo) both;animation-delay:calc(var(--i) * 16ms)}
+.editor .ln::before{content:attr(data-n);padding-right:14px;text-align:right;color:#7E9A8C;user-select:none}
+.editor .ln code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:4ch;text-indent:-4ch}
 .editor .ln.hot{background:rgba(242,159,61,.13);box-shadow:inset 3px 0 0 var(--accent)}
 @keyframes lnin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 .editor .kw{color:#7FD3A8}.editor .st{color:#F7C07A}.editor .cm{color:#6F8F80;font-style:italic}.editor .nu{color:#9CC4FF}
@@ -501,10 +504,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .mem .av{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff;flex:none}
 .mem h3{font-size:25px;line-height:1.1}
 .mem .role{font-size:15px;color:var(--muted);font-weight:700}
-.mem h4{margin:4px 0 0;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mem h4{margin:4px 0 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .mem ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mem li{font-size:16px;line-height:1.3;display:flex;gap:8px}
-.mem li code{font-family:var(--f-mono);font-size:12.5px;color:var(--brand-ink);background:var(--soft);border-radius:5px;padding:1px 6px;flex:none;align-self:flex-start;margin-top:1px}
+.mem li code{font-family:var(--f-mono);font-size:13px;color:var(--brand-ink);background:var(--soft);border-radius:5px;padding:1px 6px;flex:none;align-self:flex-start;margin-top:1px}
 .mem .ex li{color:var(--muted);font-size:15px}
 .cross{display:flex;gap:18px;align-items:center;padding:16px 22px}
 .cross p{font-size:18px;color:var(--muted)}
@@ -564,9 +567,16 @@ html.pdf .case h3{font-size:23px}
 .ovg b{font-size:20px;line-height:1.25}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.001ms!important;transition-delay:0ms!important}
-  .slide{transform:none!important}
-  .amb,.radar .sweep{display:none}
+  /* se conserva el cambio de estado con fundidos cortos; se quitan desplazamientos, retrasos y bucles */
+  .slide{transform:none!important;transition:opacity .25s ease,visibility 0s .25s!important}
+  .slide.on{transition:opacity .25s ease!important}
+  .slide.on .rv,.slide.on .rv.l,.slide.on .rv.pop,.slide.on .rv.f,.slide.on .kw .w,.slide.on .sec li{animation:fd .25s ease both!important;animation-delay:0ms!important}
+  .slide.on .radar .pin,.scr .body>*,.scr .push,.scr .stars span,.editor .ln,.verdet .card.det>div:last-child{animation:fd .2s ease both!important;animation-delay:0ms!important}
+  .amb,.radar .sweep,.radar .wave{display:none}
+  .clock .h,.clock .m,.scr .typing i,.scr .tl .now i,.switch.on .mini i,.slide.on .radar .pin.best,.slide.on .logo .mk svg{animation:none!important}
+  .slide.on .route .draw{animation:none!important;stroke-dashoffset:0}
+  .case,.case .f,.case .b,.prow,.step,.vs .c,.gauge .needle{transition-duration:.2s!important}
+  .case .f,.case .b{transition-property:opacity!important}
 }
 </style>
 </head>
@@ -687,7 +697,7 @@ html.pdf .case h3{font-size:23px}
     <div class="left">
       <div class="card formula rv" style="--d:400ms">
         <div class="eyebrow" style="font-size:14px">Puntaje de 0 a 100</div>
-        <div class="fbar"><span style="--w:50%;background:var(--brand)">50 %</span><span style="--w:35%;background:var(--accent)">35 %</span><span style="--w:15%;background:var(--blue)">15 %</span></div>
+        <div class="fbar"><span style="--w:50%;background:var(--brand)">50 %</span><span style="--w:35%;background:var(--accent);color:#2B1A05">35 %</span><span style="--w:15%;background:var(--blue)">15 %</span></div>
         <div class="flegend">
           <div><i style="background:var(--brand)"></i><span><b>Cercanía</b> · <code>1 − km / 10</code>. A 10 km o más ya no suma.</span></div>
           <div><i style="background:var(--accent)"></i><span><b>Calificación bayesiana</b> · un 5★ con una sola opinión no gana a un 4,8★ con veinte.</span></div>
@@ -738,7 +748,7 @@ html.pdf .case h3{font-size:23px}
 <!-- BASE DE DATOS -->
 <section class="slide" data-t="La base de datos">
   <div class="eyebrow rv f" style="--d:0ms">Nuestra base de datos · backend/django/*/models.py</div>
-  <h2 class="kw" style="font-size:50px;--d0:60ms" data-kw>Una sola base para Django y Spring</h2>
+  <h2 class="kw" style="font-size:50px;max-width:none;--d0:60ms" data-kw>Una sola base para Django y Spring</h2>
   <div class="db grow">
     <div class="er rv" style="--d:380ms" id="er"><svg class="fk" id="fk" aria-hidden="true"></svg></div>
     <div class="dbside">
@@ -757,7 +767,7 @@ html.pdf .case h3{font-size:23px}
 <!-- CÓDIGO -->
 <section class="slide" data-t="El código por dentro" data-pdf="code">
   <div class="eyebrow rv f" style="--d:0ms">El código por dentro · fragmentos copiados del repositorio al armar esta presentación</div>
-  <h2 class="kw" style="font-size:50px;--d0:60ms" data-kw>Esto es lo que escribimos</h2>
+  <h2 class="kw" style="font-size:50px;max-width:none;--d0:60ms" data-kw>Esto es lo que escribimos</h2>
   <div class="code grow">
     <div class="ctabs rv" style="--d:380ms" id="ctabs"></div>
     <div class="cview rv" style="--d:440ms">
@@ -1066,13 +1076,13 @@ const TB={
  prestadores_rubro:['Prestadores','#3F7FD9',['nombre (único)','M:N con prestador'],'Los 18 oficios. Un prestador puede tener varios.'],
  certificaciones_certificacionprestador:['Prestadores','#3F7FD9',['archivo PDF/JPG ≤ 5 MB','estado','<b>prestador</b>'],'Los documentos que acreditan el oficio.'],
  administracion_revisiondocumento:['Prestadores','#3F7FD9',['estado · comentario','<b>documento</b>','<b>revisor</b>'],'La decisión del administrador sobre cada documento.'],
- servicios_solicitud:['Servicios','#9A5A0C',['estado','latitud, longitud','descripcion ≤ 500','<b>prestador</b> · <b>rubro</b> · <b>cliente</b>'],'Quién pide, a quién, qué y en qué estado va.'],
+ servicios_solicitud:['Servicios','#9A5A0C',['estado','latitud, longitud','descripcion ≤ 500','<b>prestador</b> · <b>rubro</b>','<b>cliente</b>'],'Quién pide, a quién, qué y en qué estado va.'],
  servicios_cambioestado:['Servicios','#9A5A0C',['estado · fecha','<b>solicitud</b>'],'El historial: Confirmado → En camino → En servicio → Finalizado.'],
  servicios_mensaje:['Servicios','#9A5A0C',['texto ≤ 500 · enviado','<b>solicitud</b> · <b>autor</b>'],'El chat de la solicitud, activo desde que se acepta.'],
- calificaciones_calificacion:['Servicios','#9A5A0C',['estrellas 1–5 · comentario','<b>solicitud</b> (una sola)','<b>prestador</b> · <b>cliente</b>'],'Una calificación por solicitud finalizada; recalcula el promedio.'],
+ calificaciones_calificacion:['Servicios','#9A5A0C',['estrellas 1–5','comentario','<b>solicitud</b> (una sola)','<b>prestador</b> · <b>cliente</b>'],'Una calificación por solicitud finalizada; recalcula el promedio.'],
  verificacion_consentimiento:['Verificación y moderación','#8B4FD6',['finalidad · version_texto','aceptado_en · revocado_en','<b>usuario</b>'],'Sin consentimiento no se captura ningún dato biométrico.'],
  verificacion_intentodni:['Verificación y moderación','#8B4FD6',['dni_leido · mrz_valida','resultado · motivos','fotos en almacén privado','<b>prestador</b>'],'Cada lectura del DNI y su resultado.'],
- verificacion_intentofacial:['Verificación y moderación','#8B4FD6',['similitud · parpadeo','decision','<b>intento_dni</b> · <b>revisado_por</b>'],'La comparación de la selfie con el DNI y quién la revisó.'],
+ verificacion_intentofacial:['Verificación y moderación','#8B4FD6',['similitud · parpadeo','decision','<b>intento_dni</b>','<b>revisado_por</b>'],'La comparación de la selfie con el DNI y quién la revisó.'],
  'verificacion_*eliminacion*':['Verificación y moderación','#8B4FD6',['3 tablas: solicitud,','evento y archivo','<b>prestador</b>'],'El borrado de los datos del DNI a pedido, con su historial.'],
  administracion_sancioncuenta:['Verificación y moderación','#8B4FD6',['tipo · motivo · hasta','<b>usuario</b> · <b>creada_por</b>'],'Suspensiones y bloqueos, con su motivo y quién los puso.'],
 };
@@ -1116,7 +1126,7 @@ $('#ctabs').innerHTML=CODE.map((c,i)=>`<button class="ctab ${i?'':'on'}" data-i=
 function setCode(i,root=document){
   const c=CODE[i];root.querySelectorAll('.ctab').forEach((b,j)=>b.classList.toggle('on',i===j));
   root.querySelector('#cfile').textContent=c.file;root.querySelector('#clines').textContent=`líneas ${c.start}–${c.start+c.lines.length-1}`;
-  root.querySelector('#cpre').innerHTML=c.lines.map((l,j)=>`<span class="ln ${c.hot.includes(c.start+j)?'hot':''}" data-n="${c.start+j}" style="--i:${Math.min(j,18)}">${hl(l,c.lang)||' '}</span>`).join('');
+  root.querySelector('#cpre').innerHTML=c.lines.map((l,j)=>`<span class="ln ${c.hot.includes(c.start+j)?'hot':''}" data-n="${c.start+j}" style="--i:${Math.min(j,18)}"><code>${hl(l,c.lang)||' '}</code></span>`).join('');
   root.querySelector('#cwhat').innerHTML=c.what;root.querySelector('#ctest').innerHTML=c.test;
 }
 $$('#ctabs .ctab').forEach(b=>b.onclick=()=>setCode(+b.dataset.i));

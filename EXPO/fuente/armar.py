@@ -42,7 +42,7 @@ CODE = [
     dict(title='Spring lee la sesión de Django', short='usuarios/SesionDjango.java', file='backend/spring/src/main/java/pe/tecsup/chambape/usuarios/SesionDjango.java', start=61, end=69, lang='java', hot=[66],
          what='La web inicia sesión una sola vez en Django y <b>Spring reconoce esa misma cookie</b>: lee la tabla <span class="src">django_session</span> y verifica la firma HMAC igual que Django.',
          test='<b>85 pruebas</b> de Spring en verde y <b>291 de 291</b> respuestas idénticas entre Django y Spring en la prueba de paridad.'),
-    dict(title='ViewModel de solicitudes', short='ui/viewmodel/SolicitudesViewModel.kt', file='app-movil/app/src/main/java/pe/tecsup/chambape/ui/viewmodel/SolicitudesViewModel.kt', start=25, end=45, lang='kt', hot=[29, 30],
+    dict(title='ViewModel de solicitudes', short='SolicitudesViewModel.kt', file='app-movil/app/src/main/java/pe/tecsup/chambape/ui/viewmodel/SolicitudesViewModel.kt', start=29, end=45, lang='kt', hot=[29, 30, 41],
          what='MVVM en la app: la pantalla solo observa <b>uiState</b>; el ViewModel pide los datos al repositorio en una corrutina y maneja carga y error. Son 11 ViewModel, uno por archivo.',
          test='<b>80 pruebas unitarias</b> en la app, entre ellas las de los ViewModel del chat y de la sesión.'),
 ]

@@ -73,6 +73,7 @@ a { color: var(--verde); }
 .sesion button:hover, .enlace-sesion:hover { border-color: var(--verde); }
 .boton-cabecera { border-color: var(--verde); background: var(--verde); color: #fff; }
 .boton-cabecera:hover { background: var(--verde-intenso); }
+.sesion .texto-corto { display: none; }
 
 /* Botones principales de todas las pantallas */
 .boton, .busqueda .boton-buscar, .solicitud-servicio button, .form-certificacion button,
@@ -156,6 +157,11 @@ input[type='range'] { accent-color: var(--verde); }
   .sesion { gap: 4px; }
   .sesion button, .enlace-sesion, .boton-cabecera { padding: 6px 10px; font-size: 13px; }
   .sesion-avatar { width: 30px; height: 30px; }
+  /* Visitante: «Ingresar» y «Crear cuenta» caben junto a la marca; antes bajaban a una segunda fila. */
+  .sesion .texto-largo { display: none; }
+  .sesion .texto-corto { display: inline; }
+  .enlace-sesion .icono, .boton-cabecera .icono { display: none; }
+  .enlace-sesion { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,17 +15,18 @@ function recibida(estado) {
   }
 }
 
-function servicio(estado) {
+function servicio(estado, noLeidos = 0) {
   return {
+    no_leidos: noLeidos,
     id: 41, prestador: { id: 3, nombre: 'Ana Pérez' }, rubro: 'Gasfitería', descripcion: 'Fuga ficticia',
     estado, estado_display: NOMBRES[estado], creada: '2026-11-28T14:00:00Z', historial: [],
     calificacion: null, puede_calificar: estado === 'finalizada',
   }
 }
 
-async function preparar(page, { usuario = CLIENTE, estado = 'aceptada', telefono = '987654321' } = {}) {
+async function preparar(page, { usuario = CLIENTE, estado = 'aceptada', telefono = '987654321', noLeidos = 0 } = {}) {
   const yo = usuario.rol
-  const datos = { estado, enviados: [], consultas: 0, mensajes: [
+  const datos = { estado, noLeidos, enviados: [], consultas: 0, mensajes: [
     { id: 1, de: yo === 'cliente' ? 'prestador' : 'cliente', texto: 'Hola, ya vi tu solicitud.', enviado: '2026-11-28T15:01:00Z' },
   ] }
   await page.context().addCookies([{ name: 'csrftoken', value: 'token-ficticio', url: 'http://127.0.0.1:5195' }])
@@ -36,7 +37,7 @@ async function preparar(page, { usuario = CLIENTE, estado = 'aceptada', telefono
     if (path === '/api/usuarios/csrf/') return json({})
     if (path === '/api/usuarios/yo/') return json(usuario)
     if (path === '/api/servicios/solicitudes/recibidas/') return json([recibida(datos.estado)])
-    if (path === '/api/calificaciones/mis-servicios/') return json([servicio(datos.estado)])
+    if (path === '/api/calificaciones/mis-servicios/') return json([servicio(datos.estado, datos.noLeidos)])
     if (path === '/api/servicios/solicitudes/41/chat/') {
       const activo = datos.estado !== 'finalizada'
       if (request.method() === 'POST') {
@@ -48,6 +49,7 @@ async function preparar(page, { usuario = CLIENTE, estado = 'aceptada', telefono
         return json(mensaje, 201)
       }
       datos.consultas++
+      datos.noLeidos = 0 // abrir el chat es leerlo, como en el servidor
       return json({
         solicitud: 41, estado: datos.estado, estado_display: NOMBRES[datos.estado], activo, yo,
         contraparte: yo === 'cliente'
@@ -131,17 +133,46 @@ test('pendiente o rechazada no muestran el botón de chat', async ({ page }) => 
   }
 })
 
-test('en el celular la ventana ocupa el ancho de la pantalla', async ({ page }) => {
+test('en el celular el chat ocupa toda la pantalla y se sale con «Volver»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await preparar(page)
   await page.goto('/mis-servicios')
   await page.getByRole('button', { name: 'Chat', exact: true }).click()
   const chat = page.getByRole('region', { name: 'Chat con Ana Pérez' })
   await expect(chat.getByText('Hola, ya vi tu solicitud.')).toBeVisible()
-  const caja = await chat.boundingBox()
-  expect(caja.x).toBe(0)
-  expect(caja.width).toBe(390)
+  expect(await chat.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 800 })
+  // Como en WhatsApp: flecha para volver; minimizar y cerrar quedan para la PC.
+  await expect(chat.getByRole('button', { name: 'Minimizar chat' })).toBeHidden()
+  await expect(chat.getByRole('button', { name: 'Cerrar chat' })).toBeHidden()
   await page.screenshot({ path: '../.chat-local/cliente-movil.png' })
+  await chat.getByRole('button', { name: 'Volver' }).click()
+  await expect(chat).toHaveCount(0)
+})
+
+test('en la PC no aparece la flecha «Volver»', async ({ page }) => {
+  await preparar(page)
+  await page.goto('/mis-servicios')
+  await page.getByRole('button', { name: 'Chat', exact: true }).click()
+  const chat = page.getByRole('region', { name: 'Chat con Ana Pérez' })
+  await expect(chat.getByRole('button', { name: 'Minimizar chat' })).toBeVisible()
+  await expect(chat.getByRole('button', { name: 'Volver' })).toBeHidden()
+})
+
+test('el ícono del chat muestra un globo con los mensajes sin leer del prestador', async ({ page }) => {
+  const datos = await preparar(page, { noLeidos: 3 })
+  await page.goto('/mis-servicios')
+  const boton = page.getByRole('button', { name: 'Chat, 3 mensajes nuevos' })
+  await expect(boton.locator('.globo-no-leidos')).toHaveText('3')
+  await boton.click()
+  await expect(page.getByRole('region', { name: 'Chat con Ana Pérez' }).getByText('Hola, ya vi tu solicitud.')).toBeVisible()
+  // Al abrirlo se apaga el globo, y la siguiente consulta (cada 5 s) lo confirma en cero.
+  await expect(page.locator('.globo-no-leidos')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Cerrar chat' }).click()
+  await page.waitForTimeout(5500)
+  await expect(page.locator('.globo-no-leidos')).toHaveCount(0)
+  // Llega otro mensaje del prestador: el globo vuelve a aparecer sin recargar.
+  datos.noLeidos = 1
+  await expect(page.getByRole('button', { name: 'Chat, 1 mensaje nuevo' })).toBeVisible({ timeout: 7000 })
 })
 
 test.describe('en un celular (pantalla táctil)', () => {

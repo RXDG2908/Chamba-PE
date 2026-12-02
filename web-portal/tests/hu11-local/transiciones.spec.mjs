@@ -84,6 +84,11 @@ test('flujo completo en el navegador: solicitar, avanzar hasta Finalizada y cali
   const caja = prestadora.locator('article').filter({ hasText: `Solicitud #${id}` })
   await caja.getByRole('button', { name: 'Aceptar' }).click()
   await expect(caja).toContainText('Estado: Confirmado')
+  // Al aceptarla, el cliente pasa solo a «Mis servicios» (consulta cada 5 s y avisa antes de irse).
+  await expect(tarjeta.locator('.aviso-redireccion')).toBeVisible({ timeout: 15000 })
+  await expect(cliente).toHaveURL(/\/mis-servicios$/, { timeout: 10000 })
+  const servicio = cliente.locator('li.servicio').filter({ hasText: 'Fuga en el lavadero (T11.3).' })
+  await expect(servicio).toHaveClass(/recien-aceptada/)
   for (const [boton, estado] of [['Voy en camino', 'En camino'], ['Empecé el servicio', 'En servicio'],
     ['Finalizar servicio', 'Finalizada']]) {
     await caja.getByRole('button', { name: boton }).click()
@@ -96,15 +101,8 @@ test('flujo completo en el navegador: solicitar, avanzar hasta Finalizada y cali
   // La línea de etapas del prestador marca las 4 etapas con su hora.
   await expect(caja.locator('.seg-hora')).toHaveCount(4)
 
-  // El cliente, sin recargar, ve que terminó (consulta cada 5 s) con las horas de cada etapa.
-  await expect(estadoCliente).toContainText('El servicio terminó', { timeout: 15000 })
-  await expect(tarjeta.locator('.seg-hora')).toHaveCount(4)
-  await expect(tarjeta).not.toContainText('Consultaremos el estado automáticamente')
-
-  // En Mis servicios ve el mismo avance y califica.
-  await cliente.goto('/mis-servicios')
-  const servicio = cliente.locator('li.servicio').filter({ hasText: 'Fuga en el lavadero (T11.3).' })
-  await expect(servicio.locator('.etiqueta-estado')).toHaveText('Finalizada')
+  // En Mis servicios, sin recargar, ve que terminó (consulta cada 5 s) con las horas de cada etapa y califica.
+  await expect(servicio.locator('.etiqueta-estado')).toHaveText('Finalizada', { timeout: 15000 })
   await expect(servicio.locator('.seg-hora')).toHaveCount(4)
   await servicio.getByRole('radio', { name: '5 estrellas', exact: true }).check()
   await servicio.getByLabel('Comentario (opcional)').fill('Llegó a tiempo.')

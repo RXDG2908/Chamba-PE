@@ -88,6 +88,9 @@ public class ChatController {
             boolean conTelefono = chat.activo() && chat.telefono() != null && !chat.telefono().isEmpty();
             contraparte.put("telefono", conTelefono ? chat.telefono() : null);
         }
+        // Abrir el chat es leerlo: lo que mandó la otra parte deja de contar en el globo de no leídos.
+        jdbc.update("update servicios_mensaje set leido = true where solicitud_id = ? and autor_id <> ? and leido = false",
+            chat.id(), usuario.id());
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("solicitud", chat.id());
         cuerpo.put("estado", chat.estado());

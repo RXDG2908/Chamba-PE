@@ -64,6 +64,23 @@ public class CalificacionesService {
         return porSolicitud;
     }
 
+    /** Globo del chat en «Mis servicios»: mensajes de la otra parte que el cliente aún no leyó. */
+    public Map<Long, Integer> noLeidos(long clienteId, List<Long> ids) {
+        Map<Long, Integer> porSolicitud = new LinkedHashMap<>();
+        if (ids.isEmpty()) {
+            return porSolicitud;
+        }
+        String marcas = String.join(",", Collections.nCopies(ids.size(), "?"));
+        List<Object> parametros = new java.util.ArrayList<>(ids);
+        parametros.add(clienteId);
+        jdbc.query("select solicitud_id, count(*) as cuantos from servicios_mensaje"
+                + " where solicitud_id in (" + marcas + ") and leido = false and autor_id <> ? group by solicitud_id",
+            (java.sql.ResultSet fila) -> {
+                porSolicitud.put(fila.getLong("solicitud_id"), fila.getInt("cuantos"));
+            }, parametros.toArray());
+        return porSolicitud;
+    }
+
     /** POST /api/calificaciones/ */
     @Transactional
     public Resultado calificar(Cuentas.Usuario cliente, JsonNode datos) {

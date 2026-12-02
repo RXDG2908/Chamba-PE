@@ -41,3 +41,7 @@
 .selector-estrellas label:active .estrella { scale: 0.92; transition-duration: 80ms; }
 @media (hover: hover) and (pointer: fine) { .selector-estrellas label:hover .estrella { scale: 1.12; } }
 @media (prefers-reduced-motion: reduce) { .selector-estrellas .estrella { scale: 1 !important; } }
+
+/* Recién aceptada: llega desde la búsqueda cuando el prestador acepta. */
+.aviso-aceptada { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--verde-claro, #eaf4ee); color: var(--verde-intenso, #0f5a3d); font-weight: 600; }
+.servicio.recien-aceptada { border-color: var(--verde, #16734f); box-shadow: 0 0 0 3px #16734f26; }

@@ -1,3 +1,4 @@
+from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -21,6 +22,8 @@ class MisServiciosView(generics.ListAPIView):
             Solicitud.objects.filter(cliente=self.request.user)
             .select_related('prestador', 'rubro', 'calificacion')
             .prefetch_related('historial')
+            # Globo del ícono del chat: mensajes del prestador que el cliente aún no leyó.
+            .annotate(no_leidos=Count('mensajes', filter=Q(mensajes__leido=False) & ~Q(mensajes__autor=F('cliente'))))
         )
 
 

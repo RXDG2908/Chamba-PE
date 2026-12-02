@@ -91,6 +91,9 @@ class Mensaje(models.Model):
     autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mensajes_enviados')
     texto = models.CharField(max_length=500)
     enviado = models.DateTimeField()
+    # Lo marca quien recibe el mensaje al abrir el chat; «Mis servicios» cuenta los no leídos (globo).
+    # Con valor por defecto en la base: Spring inserta mensajes sin nombrar esta columna.
+    leido = models.BooleanField(default=False, db_default=False)
 
     # Se escribe en Confirmado, En camino y En servicio; al finalizar queda solo para leer.
     ESTADOS_ACTIVOS = (Solicitud.Estado.ACEPTADA, Solicitud.Estado.EN_CAMINO, Solicitud.Estado.EN_SERVICIO)

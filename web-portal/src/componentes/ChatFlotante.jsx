@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Copy, MessageCircle, Minus, Phone, Send, X } from 'lucide-react'
+import { ArrowLeft, Copy, MessageCircle, Minus, Phone, Send, X } from 'lucide-react'
 import { enviarJson } from '../nucleo/api.js'
 import './ChatFlotante.css'
 
@@ -17,10 +17,17 @@ function chatValido(c) {
     && c.contraparte && typeof c.contraparte.nombre === 'string'
 }
 
-// Botón para abrir el chat desde la tarjeta de una solicitud.
-export function BotonChat({ alAbrir }) {
-  return <button type="button" className="boton-secundario boton-chat" onClick={alAbrir}>
-    <MessageCircle className="icono" size={18} aria-hidden="true" />Chat
+// Botón para abrir el chat desde la tarjeta de una solicitud. Con `noLeidos` muestra un globo con el
+// número de mensajes sin leer sobre el ícono, como en WhatsApp.
+export function BotonChat({ alAbrir, noLeidos = 0 }) {
+  const cuantos = noLeidos > 99 ? '99+' : String(noLeidos)
+  return <button type="button" className="boton-secundario boton-chat" onClick={alAbrir}
+    aria-label={noLeidos > 0 ? `Chat, ${noLeidos} ${noLeidos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}` : undefined}>
+    <span className="chat-icono-globo">
+      <MessageCircle className="icono" size={18} aria-hidden="true" />
+      {noLeidos > 0 && <span className="globo-no-leidos" aria-hidden="true">{cuantos}</span>}
+    </span>
+    Chat
   </button>
 }
 
@@ -102,6 +109,10 @@ export default function ChatFlotante({ solicitudId, titulo, alCerrar, alVencer }
   // En el body: así queda fija en la pantalla aunque la página tenga animaciones con transform.
   return createPortal(<section className={`chat-flotante${minimizado ? ' minimizado' : ''}`} aria-label={`Chat con ${nombre}`}>
     <header className="chat-cabecera">
+      {/* En el celular el chat ocupa toda la pantalla: se sale con la flecha, como en WhatsApp. */}
+      <button type="button" className="chat-icono chat-volver" onClick={alCerrar} aria-label="Volver" title="Volver">
+        <ArrowLeft size={22} aria-hidden="true" />
+      </button>
       <button type="button" className="chat-titulo" onClick={() => setMinimizado((m) => !m)}
         aria-expanded={!minimizado}>
         <span className="chat-avatar" aria-hidden="true">{nombre.trim().charAt(0).toUpperCase() || '?'}</span>
@@ -114,11 +125,11 @@ export default function ChatFlotante({ solicitudId, titulo, alCerrar, alVencer }
         aria-label={`Teléfono de ${nombre}`} aria-expanded={verTelefono} title="Teléfono">
         <Phone size={18} aria-hidden="true" />
       </button>}
-      <button type="button" className="chat-icono" onClick={() => setMinimizado((m) => !m)}
+      <button type="button" className="chat-icono chat-minimizar" onClick={() => setMinimizado((m) => !m)}
         aria-label={minimizado ? 'Abrir chat' : 'Minimizar chat'} title={minimizado ? 'Abrir' : 'Minimizar'}>
         <Minus size={18} aria-hidden="true" />
       </button>
-      <button type="button" className="chat-icono" onClick={alCerrar} aria-label="Cerrar chat" title="Cerrar">
+      <button type="button" className="chat-icono chat-cerrar" onClick={alCerrar} aria-label="Cerrar chat" title="Cerrar">
         <X size={18} aria-hidden="true" />
       </button>
     </header>
@@ -142,7 +153,7 @@ export default function ChatFlotante({ solicitudId, titulo, alCerrar, alVencer }
       {error && <p className="chat-error" role="alert">{error}</p>}
       {chat && (chat.activo
         ? <form className="chat-escribir" onSubmit={enviar}>
-          <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={500} placeholder="Escribe un mensaje"
+          <input value={texto} enterKeyHint="send" onChange={(e) => setTexto(e.target.value)} maxLength={500} placeholder="Escribe un mensaje"
             aria-label="Mensaje" disabled={enviando} />
           <button type="submit" className="chat-icono enviar" disabled={enviando || !texto.trim()} aria-label="Enviar">
             <Send size={18} aria-hidden="true" />

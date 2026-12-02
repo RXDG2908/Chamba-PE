@@ -151,7 +151,11 @@ function App() {
             )}
             {usuario === null && (
               <>
-                <NavLink to="/ingresar" className="enlace-sesion"><LogIn className="icono" size={16} aria-hidden="true" />Iniciar sesión</NavLink>
+                {/* En el celular los textos se acortan para que quepan junto a la marca, en la primera fila. */}
+                <NavLink to="/ingresar" className="enlace-sesion" aria-label="Iniciar sesión">
+                  <LogIn className="icono" size={16} aria-hidden="true" />
+                  <span className="texto-largo">Iniciar sesión</span><span className="texto-corto" aria-hidden="true">Ingresar</span>
+                </NavLink>
                 <NavLink to="/crear-cuenta" className="boton-cabecera"><UserPlus className="icono" size={16} aria-hidden="true" />Crear cuenta</NavLink>
               </>
             )}

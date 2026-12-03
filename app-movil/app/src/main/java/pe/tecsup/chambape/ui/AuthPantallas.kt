@@ -29,14 +29,22 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,7 +57,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pe.tecsup.chambape.ChambaPeApplication
 import pe.tecsup.chambape.R
+import pe.tecsup.chambape.data.remote.Servidor
 import pe.tecsup.chambape.domain.model.TipoErrorAuth
 import pe.tecsup.chambape.ui.viewmodel.*
 
@@ -118,8 +128,73 @@ fun LoginScreen(onIrARegistro: () -> Unit, onIrARegistroPrestador: () -> Unit) {
                     Icons.Outlined.Storefront, R.string.ir_a_registro_prestador, R.string.ir_a_registro_prestador_ayuda,
                     habilitado, onIrARegistroPrestador,
                 )
+                BotonServidor(habilitado)
             }
         }
+    }
+}
+
+/**
+ * Servidor al que habla la app, al pie del ingreso: para una demo se pega el link público
+ * (p. ej. el de Cloudflare) sin volver a instalar. Rige desde la siguiente petición.
+ */
+@Composable
+private fun BotonServidor(habilitado: Boolean) {
+    val almacen = (LocalContext.current.applicationContext as ChambaPeApplication).container.servidor
+    val actual by almacen.actual.collectAsStateWithLifecycle()
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    var texto by rememberSaveable { mutableStateOf("") }
+    var invalido by rememberSaveable { mutableStateOf(false) }
+
+    TextButton(
+        onClick = { texto = if (actual == almacen.porDefecto) "" else actual; invalido = false; abierto = true },
+        enabled = habilitado,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    ) {
+        Icon(Icons.Outlined.Dns, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(
+            stringResource(R.string.servidor_actual, Servidor.corto(actual)),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(start = 8.dp),
+            maxLines = 1,
+        )
+    }
+
+    if (abierto) {
+        AlertDialog(
+            onDismissRequest = { abierto = false },
+            icon = { Icon(Icons.Outlined.Dns, contentDescription = null) },
+            title = { Text(stringResource(R.string.servidor_titulo)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.servidor_ayuda), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = texto,
+                        onValueChange = { texto = it; invalido = false },
+                        label = { Text(stringResource(R.string.servidor_campo)) },
+                        placeholder = { Text("abc.trycloudflare.com") },
+                        singleLine = true,
+                        isError = invalido,
+                        supportingText = if (invalido) {
+                            { Text(stringResource(R.string.servidor_invalido)) }
+                        } else null,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val url = Servidor.normalizar(texto)
+                    if (url == null) invalido = true else { almacen.guardar(url); abierto = false }
+                }) { Text(stringResource(R.string.servidor_guardar)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { almacen.guardar(null); abierto = false }) {
+                    Text(stringResource(R.string.servidor_restablecer))
+                }
+            },
+        )
     }
 }
 

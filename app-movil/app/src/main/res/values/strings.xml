@@ -145,6 +145,13 @@
     <string name="no_tienes_cuenta">¿No tienes cuenta?</string>
     <string name="ir_a_registro_ayuda">Crea tu cuenta de cliente en tres pasos.</string>
     <string name="ir_a_registro_prestador_ayuda">Regístrate como prestador y recibe solicitudes.</string>
+    <string name="servidor_actual">Servidor: %1$s</string>
+    <string name="servidor_titulo">Servidor de ChambaPE</string>
+    <string name="servidor_ayuda">Pega el link público que te dieron (por ejemplo, el de la demo con Cloudflare). Se guarda en este teléfono.</string>
+    <string name="servidor_campo">Link del servidor</string>
+    <string name="servidor_invalido">Ese link no es válido. Ejemplo: abc.trycloudflare.com</string>
+    <string name="servidor_guardar">Guardar</string>
+    <string name="servidor_restablecer">Usar el predeterminado</string>
     <string name="paso_nombre">¿Cómo te llamas?</string>
     <string name="paso_nombre_ayuda">Así te verá el prestador cuando le pidas un servicio.</string>
     <string name="paso_correo">Tu correo</string>

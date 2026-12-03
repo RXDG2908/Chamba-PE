@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChambaPE en Android</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Presentación de la app Android de ChambaPE. Mismo sistema visual que idea-proyecto.html.
+   Los teléfonos dibujan las pantallas reales de la app (textos y colores de strings.xml y Tema.kt);
+   la diapositiva «Así se ve» usa capturas reales de docs/capturas. N abre las notas del expositor. */
+:root{
+  --bg:#F4F7F5; --surface:#FFFFFF; --fg:#13211A; --muted:#55675E; --line:#D9E2DC; --soft:#E7F1EC;
+  --brand:#16734F; --brand-ink:#0F5A3D; --accent:#F29F3D; --accent-soft:#FDF0DE; --accent-ink:#9A5A0C;
+  --m-primary:#16734F; --m-pc:#B7F0D3; --m-onpc:#002114; --m-sec:#8A5100; --m-sc:#FFDDB8; --m-ter:#2463A6; --m-tc:#D4E3FF;
+  --red:#C2412D; --blue:#2463A6;
+  --f:"Figtree","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",Consolas,monospace;
+  --eo:cubic-bezier(.23,1,.32,1); --eio:cubic-bezier(.77,0,.175,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+::selection{background:#F7C07A;color:#13211A}
+html,body{margin:0;height:100%}
+body{background:#0D1F17;color:var(--fg);font:22px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:74px 96px 104px;display:flex;flex-direction:column;gap:26px;opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .45s ease,transform .6s var(--eo),visibility 0s .6s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .6s var(--eo)}
+.slide.back{transform:translateX(-48px)}
+.slide.dark{background:radial-gradient(120% 120% at 15% 0%,#1B7A54 0%,#0F4D35 45%,#0A3324 100%);color:#F1F6F3}
+.slide h2{font-size:56px;line-height:1.06;font-weight:900;letter-spacing:-.01em;max-width:22ch}
+.lead{font-size:24px;color:var(--muted);max-width:52ch}
+.dark .lead{color:#CFE3D8}
+.hl{color:var(--accent)}
+.grow{flex:1;min-height:0}
+.ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--soft);color:var(--brand);font-size:26px;flex:none}
+.ico.or{background:var(--accent-soft);color:var(--accent-ink)}
+.two{display:grid;grid-template-columns:1fr 400px;gap:72px;align-items:center}
+.two.rev{grid-template-columns:400px 1fr}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.pts{display:grid;gap:16px}
+.pt{display:flex;gap:18px;align-items:flex-start}
+.pt b{display:block;font-size:23px;line-height:1.25}
+.pt span{display:block;color:var(--muted);font-size:18.5px;line-height:1.4;margin-top:2px}
+.tabs-ui{display:flex;gap:10px;flex-wrap:wrap}
+.tabs-ui button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:800;font-size:17px;transition:background .2s,color .2s,border-color .2s,transform .16s var(--eo)}
+.tabs-ui button:active{transform:scale(.96)}
+.tabs-ui button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.note{font-size:15.5px;color:var(--muted)}
+.dark .note{color:#9FBFAF}
+
+/* ---------- entrada coordinada (choreograph) ---------- */
+.slide .rv{opacity:0}
+.slide.on .rv{animation:rv .62s var(--eo) both;animation-delay:var(--d,0ms)}
+.slide.on .rv.pop{animation:pop .6s cubic-bezier(.3,1.35,.5,1) both;animation-delay:var(--d,0ms)}
+.slide.on .rv.f{animation:fd .7s ease both;animation-delay:var(--d,0ms)}
+@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.kw .w{display:inline-block;opacity:0}
+.slide.on .kw .w{animation:rvl .75s var(--eo) both;animation-delay:calc(var(--d0,0ms) + var(--i) * 55ms)}
+@keyframes rvl{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.amb{position:absolute;inset:-20%;pointer-events:none;z-index:0}
+.amb i{position:absolute;width:60%;height:60%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,159,61,.22),transparent);animation:drift 18s ease-in-out infinite alternate}
+.amb i:nth-child(2){left:45%;top:40%;background:radial-gradient(closest-side,rgba(63,191,138,.28),transparent);animation-duration:23s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(12%,8%) scale(1.15)}}
+.dark>*:not(.amb){position:relative;z-index:1}
+
+/* ---------- el teléfono ---------- */
+.phone{width:372px;height:744px;border-radius:50px;background:#101815;padding:13px;box-shadow:0 40px 70px -30px rgba(0,0,0,.55),inset 0 0 0 2px #26332D;justify-self:center;position:relative;flex:none}
+.phone::before{content:"";position:absolute;top:24px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#1F2B25;z-index:3}
+.scr{width:100%;height:100%;border-radius:38px;background:#F6FAF7;overflow:hidden;position:relative;font-size:15px;display:flex;flex-direction:column;color:#13211A;transition:background .35s}
+.scr .sb{height:40px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:12.5px;font-weight:700}
+.scr .body{flex:1;min-height:0;padding:4px 16px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.scr .body.in>*{animation:rv .42s var(--eo) both}
+.scr .body.in>*:nth-child(2){animation-delay:40ms}.scr .body.in>*:nth-child(3){animation-delay:70ms}.scr .body.in>*:nth-child(n+4){animation-delay:95ms}
+.scr .nav{flex:none;display:flex;justify-content:space-around;padding:8px 6px 14px;background:#EAF2EC;border-top:1px solid #DCE6DF}
+.scr .nav span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#55675E;min-width:60px}
+.scr .nav span i{width:56px;height:28px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:18px;transition:background .3s}
+.scr .nav span.on{color:#0F3D2A}
+.scr .nav span.on i{background:var(--m-pc)}
+.scr .appbar{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;padding:4px 0 2px}
+.scr .loc{display:flex;align-items:center;gap:8px;font-size:13px;color:#55675E}
+.scr .loc b{color:#13211A;font-size:14px}
+.scr .hello{font-size:13px;color:#55675E}
+.scr .ttl{font-size:21px;font-weight:900;line-height:1.15}
+.scr .search{display:flex;align-items:center;gap:10px;background:#E4EDE7;border-radius:28px;padding:11px 16px;color:#55675E;font-size:14px}
+.scr .search b{color:#13211A;font-weight:700}
+.scr .grid4{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scr .sec{border-radius:18px;padding:12px;color:#fff;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;background:var(--c)}
+.scr .sec b{font-size:16px}
+.scr .sec small{font-size:11.5px;opacity:.92;line-height:1.25}
+.scr .chipsr{display:flex;gap:6px;flex-wrap:wrap}
+.scr .chipsr span{background:#fff;border:1px solid #DCE6DF;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
+.scr .h{font-size:14px;font-weight:800;margin-top:2px}
+.scr .card{background:#fff;border:1px solid #DCE6DF;border-radius:16px;padding:11px 12px;display:flex;gap:11px;align-items:center}
+.scr .card .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:var(--m-sc);color:#2C1600;flex:none}
+.scr .card b{display:block;font-size:14.5px}
+.scr .card small{display:block;color:#55675E;font-size:12px}
+.scr .card .km{margin-left:auto;text-align:right;font-weight:800;font-size:13.5px;line-height:1.2}
+.scr .card .km small{font-weight:600}
+.scr .rec{background:var(--m-pc);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.scr .rec .tag{font-size:11.5px;font-weight:800;color:var(--m-onpc)}
+.scr .rec p{font-size:12.5px;color:#1D3A2C}
+.scr .btn{background:var(--m-primary);color:#fff;font-weight:800;text-align:center;border-radius:22px;padding:11px;font-size:14px}
+.scr .btn.out{background:none;border:1.5px solid #9BB3A6;color:var(--m-primary)}
+.scr .seg{display:flex;background:#E4EDE7;border-radius:20px;padding:3px}
+.scr .seg span{flex:1;text-align:center;padding:7px;border-radius:17px;font-size:13px;font-weight:800;color:#55675E;transition:background .25s,color .25s}
+.scr .seg span.on{background:#fff;color:#13211A;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.scr .map{flex:1;min-height:250px;border-radius:18px;position:relative;overflow:hidden;background:#DCEBE1;background-image:linear-gradient(rgba(255,255,255,.7) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.7) 2px,transparent 2px),linear-gradient(35deg,transparent 46%,#CFE0D5 46%,#CFE0D5 54%,transparent 54%);background-size:46px 46px,46px 46px,100% 100%}
+.scr .map .me{position:absolute;left:46%;top:52%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#3F7FD9;border:3px solid #fff;box-shadow:0 0 0 7px rgba(63,127,217,.25)}
+.scr .map .pin{position:absolute;width:30px;height:30px;margin:-30px -15px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--m-primary);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 4px 10px -3px rgba(0,0,0,.4)}
+.scr .map .pin span{transform:rotate(45deg);color:#fff;font-weight:900;font-size:13px}
+.scr .map .pin.best{background:var(--accent)}
+.scr .map .rad{position:absolute;left:46%;top:52%;width:210px;height:210px;margin:-105px;border-radius:50%;border:2px dashed rgba(22,115,79,.55);background:rgba(22,115,79,.08)}
+.scr .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 18px;box-shadow:0 -10px 30px -12px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.scr .sheet::before{content:"";width:36px;height:4px;border-radius:2px;background:#C9D3CD;align-self:center}
+.scr .sheet .opt{display:flex;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid #EEF2EF}
+.scr .sheet .opt i{width:36px;height:36px;border-radius:12px;background:var(--m-pc);display:grid;place-items:center;font-style:normal;color:var(--m-onpc)}
+.scr .sheet .opt b{display:block;font-size:14px}
+.scr .sheet .opt small{color:#55675E;font-size:12px}
+.scr .field{border:1.5px solid #9BB3A6;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#55675E;background:#fff;position:relative}
+.scr .field.f{border-color:var(--m-primary);color:#13211A}
+.scr .field label{position:absolute;top:-8px;left:10px;background:#fff;padding:0 4px;font-size:11px;font-weight:700;color:var(--m-primary)}
+.scr .tl{background:#fff;border:1px solid #DCE6DF;border-radius:16px;padding:8px 14px}
+.scr .tl div{display:flex;gap:11px;align-items:center;padding:6px 0;color:#5E7067;font-weight:600;font-size:14px}
+.scr .tl i{width:20px;height:20px;border-radius:50%;border:2px solid #C9D3CD;display:grid;place-items:center;font-style:normal;font-size:11px}
+.scr .tl .ok{color:#13211A}.scr .tl .ok i{background:var(--m-primary);border-color:var(--m-primary);color:#fff}
+.scr .tl .now i{border-color:var(--accent);box-shadow:0 0 0 4px rgba(242,159,61,.25);animation:blink 1.2s infinite}
+@keyframes blink{50%{box-shadow:0 0 0 8px rgba(242,159,61,.06)}}
+.scr .bub{max-width:80%;padding:8px 12px;border-radius:16px;font-size:13.5px;line-height:1.35}
+.scr .bub.me{align-self:flex-end;background:var(--m-primary);color:#fff;border-bottom-right-radius:5px}
+.scr .bub.ot{align-self:flex-start;background:#fff;border:1px solid #DCE6DF;border-bottom-left-radius:5px}
+.scr .stars{display:flex;gap:6px;justify-content:center;font-size:36px;color:var(--accent)}
+.scr .stars span{animation:star .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes star{from{transform:scale(.6) rotate(-20deg);opacity:0}}
+.scr .toast{background:#2E3B34;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.scr .offline{background:#FFF3E0;color:#6B3D00;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center}
+.scr .prog{height:6px;border-radius:3px;background:#DCE6DF;overflow:hidden}
+.scr .prog i{display:block;height:100%;background:var(--m-primary);border-radius:3px;transition:width .5s var(--eo)}
+.scr .stepl{font-size:12px;font-weight:700;color:var(--m-primary)}
+.scr img.cap{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.scr .sw{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #DCE6DF;border-radius:16px;padding:12px 14px}
+.scr .sw .t{width:52px;height:30px;border-radius:15px;background:var(--m-primary);position:relative}
+.scr .sw .t::after{content:"";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff}
+/* tema oscuro del teléfono (Material 3 oscuro de Tema.kt) */
+.scr.darkm{background:#0F1512;color:#DEE5DF}
+.scr.darkm .search,.scr.darkm .seg{background:#1E2924;color:#A9B8AF}
+.scr.darkm .seg span{color:#A9B8AF}.scr.darkm .seg span.on{background:#2B3832;color:#DEE5DF}
+.scr.darkm .tl div{color:#93A69B}.scr.darkm .tl .ok{color:#DEE5DF}
+.scr.darkm .search b,.scr.darkm .loc b{color:#DEE5DF}
+.scr.darkm .card,.scr.darkm .tl,.scr.darkm .sw,.scr.darkm .chipsr span{background:#18211D;border-color:#2B3832;color:#DEE5DF}
+.scr.darkm .card small,.scr.darkm .loc,.scr.darkm .hello{color:#A9B8AF}
+.scr.darkm .nav{background:#16201B;border-color:#2B3832}
+.scr.darkm .nav span{color:#A9B8AF}.scr.darkm .nav span.on{color:#B7F0D3}.scr.darkm .nav span.on i{background:#1F5139}
+.scr.darkm .rec{background:#1F5139}.scr.darkm .rec .tag{color:#B7F0D3}.scr.darkm .rec p{color:#CFE3D8}
+
+/* ---------- portada: arranque de la app ---------- */
+.cover{justify-content:center}
+.cover .logo{display:inline-flex;align-items:center;gap:14px;font-weight:900;font-size:40px}
+.cover .logo b{color:var(--accent)}
+.cover h1{font-size:88px;line-height:1;font-weight:900;letter-spacing:-.02em;max-width:12ch;margin-top:22px}
+.cover .lead{font-size:28px;margin-top:20px;max-width:30ch}
+.chips{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 18px;font-size:18px;color:#CFE3D8}
+.chip b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.cover .phone{position:absolute;right:150px;top:50%;margin-top:-372px}
+.splash{position:absolute;inset:0;background:#16734F;display:grid;place-items:center;z-index:5}
+.slide.on .splash{animation:splashout .45s ease 2.1s both}
+@keyframes splashout{to{opacity:0;visibility:hidden}}
+.splash svg{width:150px;height:150px;overflow:visible}
+.splash .r{transform-origin:60px 70px;transform:scale(0);opacity:0}
+.slide.on .splash .r{animation:radio .5s var(--eo) .55s both}
+@keyframes radio{to{transform:none;opacity:1}}
+.splash .pinp{transform:translateY(-70px);opacity:0}
+.slide.on .splash .pinp{animation:pindrop .5s cubic-bezier(.3,1.5,.5,1) .15s both}
+@keyframes pindrop{to{transform:none;opacity:1}}
+.splash .key{transform-origin:60px 46px;transform:rotate(-90deg);opacity:0}
+.slide.on .splash .key{animation:llave .45s var(--eo) .85s both}
+@keyframes llave{to{transform:none;opacity:1}}
+
+/* ---------- roles ---------- */
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.role{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:20px 22px;cursor:pointer;text-align:left;transition:border-color .25s,box-shadow .25s,transform .2s var(--eo)}
+.role:active{transform:scale(.98)}
+.role.on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(22,115,79,.12)}
+.role h3{font-size:26px;display:flex;gap:12px;align-items:center}
+.role p{color:var(--muted);font-size:18px;margin-top:8px}
+.role ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.role li{background:var(--soft);color:var(--brand-ink);border-radius:10px;padding:5px 12px;font-weight:700;font-size:16px}
+
+/* ---------- buscador ---------- */
+.demo{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:20px 22px}
+.demo h3{font-size:22px}
+.demo .out{font-size:19px;color:var(--muted);min-height:1.5em}
+.demo .out b{color:var(--brand-ink)}
+
+/* ---------- arquitectura en capas ---------- */
+.layers{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:stretch;gap:0}
+.layer{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:22px 22px;display:flex;flex-direction:column;gap:10px}
+.layer .tagl{font-size:15px;font-weight:800;color:var(--muted)}
+.layer h3{font-size:28px}
+.layer p{font-size:18px;color:var(--muted);line-height:1.4}
+.layer ul{margin:4px 0 0;padding-left:20px;color:var(--muted);font-size:17px;display:grid;gap:4px}
+.layer.v{border-top:6px solid #2BB3D9}.layer.vm{border-top:6px solid var(--brand)}.layer.m{border-top:6px solid var(--accent)}
+.arrow{position:relative;display:flex;align-items:center;justify-content:center}
+.arrow::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:var(--line);border-radius:2px}
+.arrow i{position:absolute;top:50%;left:8px;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--accent);opacity:0}
+.slide.on .arrow i{animation:viaje 2.4s var(--eio) infinite}
+.slide.on .arrow:nth-of-type(4) i{animation-delay:1.2s}
+@keyframes viaje{0%{left:8px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 20px);opacity:0}}
+.flowtxt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:18px;color:var(--muted)}
+.flowtxt span{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;color:var(--fg)}
+
+/* ---------- sistema ---------- */
+.sys{position:relative;height:430px}
+.sys .n{position:absolute;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:16px 20px;width:290px;display:flex;gap:14px;align-items:center}
+.sys .n b{display:block;font-size:20px}
+.sys .n small{display:block;color:var(--muted);font-size:15.5px;line-height:1.3}
+.sys svg.w{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sys svg.w path{fill:none;stroke:#B9C7BF;stroke-width:3;stroke-dasharray:8 7}
+.slide.on .sys svg.w path{animation:flujo 1.2s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-30}}
+.sys svg.w path.id{stroke:var(--accent)}
+.sys .n{width:330px}
+.sys .leg{position:absolute;left:90px;bottom:0;display:flex;gap:22px;font-size:16px;color:var(--muted);font-weight:700}
+.sys .leg span{display:flex;align-items:center;gap:8px}
+.sys .leg i{width:34px;border-top:3px dashed #B9C7BF}
+
+/* ---------- semanas del curso ---------- */
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start;align-content:start}
+.wk{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.wk .n{font-size:15px;font-weight:800;color:var(--brand)}
+.wk h3{font-size:22px;line-height:1.2}
+.wk p{font-size:16.5px;color:var(--muted);line-height:1.4}
+
+/* ---------- galería ---------- */
+.gal{display:flex;gap:26px;justify-content:center;align-items:flex-end}
+.gal figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gal .mini{width:250px;height:530px;border-radius:34px;background:#101815;padding:8px;box-shadow:0 26px 50px -28px rgba(0,0,0,.55)}
+.gal .mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:27px}
+.gal figcaption{font-size:17px;font-weight:700;color:var(--muted)}
+.slide.on .gal figure{animation:rv .6s var(--eo) both}
+.slide.on .gal figure:nth-child(2){animation-delay:70ms}.slide.on .gal figure:nth-child(3){animation-delay:120ms}.slide.on .gal figure:nth-child(4){animation-delay:160ms}.slide.on .gal figure:nth-child(5){animation-delay:190ms}
+
+/* ---------- calidad ---------- */
+.q{display:grid;grid-template-columns:1.1fr 1fr;gap:36px}
+.big{font-size:110px;font-weight:900;line-height:.95;color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big small{font-size:28px;color:var(--muted);font-weight:700;letter-spacing:0;margin-left:10px}
+.qcard{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:24px 26px;display:flex;flex-direction:column;gap:14px}
+.qrow{display:flex;justify-content:space-between;gap:12px;font-size:18px;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 0}
+.qrow b{color:var(--fg);font-variant-numeric:tabular-nums}
+.todo{display:grid;gap:12px}
+.todo div{display:flex;gap:14px;align-items:flex-start;font-size:18.5px;color:var(--muted);line-height:1.4}
+.todo b{color:var(--fg)}
+
+/* ---------- cierre ---------- */
+.end{justify-content:center;align-items:center;text-align:center}
+.end h2{font-size:120px;max-width:none}
+.end .team{display:flex;gap:46px;justify-content:center;margin-top:28px;font-size:22px;color:#CFE3D8}
+.end .team b{display:block;color:#fff;font-size:27px}
+
+/* ---------- navegación ---------- */
+.navb{position:absolute;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:5;font-size:16px}
+.navb .bm{font-weight:900;font-size:18px;color:var(--muted)}.navb .bm b{color:var(--brand)}
+.on-dark .navb .bm{color:#CFE3D8}.on-dark .navb .bm b{color:var(--accent)}
+.dots{display:flex;gap:7px;margin:0 auto}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .35s var(--eo),background .3s}
+.dots button.on{width:32px;border-radius:6px;background:var(--brand)}
+.on-dark .dots button{background:rgba(255,255,255,.25)}.on-dark .dots button.on{background:var(--accent)}
+.nb{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:15px;transition:transform .16s var(--eo),border-color .2s}
+.nb:hover{border-color:var(--brand)}.nb:active{transform:scale(.96)}
+.on-dark .nb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#F1F6F3}
+.num{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.on-dark .num{color:#CFE3D8}
+.prog{position:absolute;left:0;top:0;height:5px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .6s var(--eo);z-index:5}
+
+/* ---------- notas del expositor (idea de html-ppt-skill): tecla N ---------- */
+.slide aside.notes{display:none}
+#notas{position:absolute;left:40px;right:40px;bottom:80px;z-index:8;background:rgba(13,31,23,.94);color:#E9F2EC;border-radius:18px;padding:18px 24px;font-size:20px;line-height:1.5;transform:translateY(16px);opacity:0;visibility:hidden;transition:opacity .2s ease,transform .25s var(--eo),visibility 0s .25s}
+#notas.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .25s var(--eo)}
+#notas b{color:#F7C07A}
+#notas small{display:block;margin-top:6px;font-size:14px;color:#9FBFAF}
+
+/* ---------- PDF ---------- */
+@page{size:1600px 900px;margin:0}
+html.pdf,html.pdf body{height:auto;overflow:visible;background:#fff}
+html.pdf #deck{position:static;transform:none;height:auto;overflow:visible;background:none}
+html.pdf .slide{position:relative;inset:auto;width:1600px;height:900px;opacity:1;visibility:visible;transform:none;break-after:page;overflow:hidden;transition:none;background:var(--bg)}
+html.pdf .slide.dark{background:radial-gradient(120% 120% at 15% 0%,#1B7A54 0%,#0F4D35 45%,#0A3324 100%)}
+html.pdf .navb,html.pdf .prog,html.pdf #notas,html.pdf .splash,html.pdf .amb{display:none!important}
+html.pdf *,html.pdf *::before,html.pdf *::after{animation:none!important;transition:none!important}
+html.pdf .rv,html.pdf .kw .w{opacity:1!important}
+.pagefoot,.slide>.pagefoot{display:none;position:absolute;right:40px;bottom:26px;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;z-index:2}
+html.pdf .pagefoot,html.pdf .slide>.pagefoot{display:block}
+.dark .pagefoot{color:#9FBFAF}
+
+@media (prefers-reduced-motion:reduce){
+  .slide{transform:none!important;transition:opacity .25s ease,visibility 0s .25s!important}
+  .slide.on{transition:opacity .25s ease!important}
+  .slide.on .rv,.slide.on .rv.pop,.slide.on .rv.f,.slide.on .kw .w,.slide.on .gal figure,.scr .body.in>*{animation:fd .25s ease both!important;animation-delay:0ms!important}
+  .amb,.slide.on .arrow i{display:none}
+  .slide.on .splash{animation:splashout .2s ease .6s both!important}
+  .slide.on .splash *,.scr .tl .now i,.slide.on .sys svg.w path{animation:none!important;transform:none!important;opacity:1!important}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+<div class="prog" id="prog"></div>
+
+<!-- 1 PORTADA -->
+<section class="slide dark cover" data-t="Portada">
+  <div class="amb" aria-hidden="true"><i></i><i></i></div>
+  <div class="logo rv f" style="--d:0ms">Chamba<b>PE</b></div>
+  <h1 class="kw" style="--d0:150ms" data-kw>ChambaPE en tu <span class="hl">celular.</span></h1>
+  <p class="lead rv" style="--d:600ms">La app Android para clientes y prestadores: buscar, pedir, seguir el servicio y conversar, desde el bolsillo.</p>
+  <div class="chips">
+    <span class="chip rv" style="--d:720ms"><b>Kotlin</b>y Jetpack Compose</span>
+    <span class="chip rv" style="--d:780ms"><b data-n="__ANDROID_TESTS__">__ANDROID_TESTS__</b>pruebas unitarias</span>
+    <span class="chip rv" style="--d:820ms"><b>Android 8</b>o superior</span>
+  </div>
+  <div class="phone rv pop" style="--d:200ms" aria-hidden="true"><div class="scr" data-screen="inicio">
+    <div class="splash"><svg viewBox="0 0 120 120"><circle class="r" cx="60" cy="70" r="44" fill="none" stroke="#F29F3D" stroke-width="4" stroke-dasharray="7 6"/><g class="pinp"><path d="M60 102s28-24 28-46a28 28 0 0 0-56 0c0 22 28 46 28 46z" fill="#fff"/></g><g class="key"><path d="M64 38a8 8 0 0 0 9 9l-4 4-11 11a3.5 3.5 0 0 1-5-5l11-11 4-4a8 8 0 0 0-4-4z" fill="#16734F"/></g></svg></div>
+  </div></div>
+  <aside class="notes"><b>Abrimos con la app arrancando:</b> el alfiler cae, el radio se abre y la llave gira; es la misma animación de inicio de la app. Contamos que es la versión Android de ChambaPE, hecha con Kotlin y Jetpack Compose, para clientes y prestadores.</aside>
+</section>
+
+<!-- 2 ROLES -->
+<section class="slide" data-t="Una app, dos roles" data-fn="rol" data-steps="1">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Una sola app, dos formas de usarla</h2>
+      <p class="lead rv" style="--d:380ms">Al entrar, la app pregunta al servidor qué rol tiene la cuenta y arma las pestañas para esa persona. Es la misma cuenta que se usa en la web.</p>
+      <div class="roles rv" style="--d:480ms">
+        <button class="role on" data-r="0"><h3><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/></svg></span>Cliente</h3><p>Busca, pide y sigue el servicio.</p><ul><li>Inicio</li><li>Favoritos</li><li>Solicitudes</li><li>Perfil</li></ul></button>
+        <button class="role" data-r="1"><h3><span class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L18 13l-7 7a2.1 2.1 0 0 1-3-3l7-7 1.7-1.7a4 4 0 0 0-2-2z"/></svg></span>Prestador</h3><p>Recibe pedidos y decide cuándo trabaja.</p><ul><li>Recibidas</li><li>Disponibilidad</li><li>Perfil</li></ul></button>
+      </div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrRol"></div></div>
+  </div>
+  <aside class="notes">Mostramos que <b>la misma app sirve para los dos lados</b>. Toquen «Prestador» y las pestañas cambian: el cliente tiene Inicio, Favoritos, Solicitudes y Perfil; el prestador, Recibidas, Disponibilidad y Perfil. El rol lo decide el servidor, no el teléfono.</aside>
+</section>
+
+<!-- 3 INICIO -->
+<section class="slide" data-t="Inicio">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Un inicio como el de una app de delivery</h2>
+      <div class="pts">
+        <div class="pt rv" style="--d:380ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><b>La ubicación siempre arriba</b><span>Se ve dónde se pide el servicio y se cambia con un toque.</span></div></div>
+        <div class="pt rv" style="--d:440ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><div><b>Cuatro secciones grandes</b><span>Urgente, Hogar, Residencial y Empresas, cada una con su color y sus oficios.</span></div></div>
+      </div>
+      <div class="demo rv" style="--d:500ms">
+        <h3>El buscador entiende cómo habla la gente</h3>
+        <div class="tabs-ui" id="syn"></div>
+        <div class="out" id="synOut"></div>
+      </div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrInicio"></div></div>
+  </div>
+  <aside class="notes">El inicio se parece a Rappi o PedidosYa a propósito: <b>la gente ya sabe usarlo</b>. Prueben los botones: si alguien escribe «plomero» o «agua», la app lo lleva a Gasfitería; «wifi» lleva a Redes e internet. Son los mismos sinónimos que usa la web.</aside>
+</section>
+
+<!-- 4 UBICACIÓN -->
+<section class="slide" data-t="Ubicación">
+  <div class="two rev grow">
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrUbic"></div></div>
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Escribes tu dirección; nunca ves coordenadas</h2>
+      <div class="pts">
+        <div class="pt rv" style="--d:380ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div><b>Calle y distrito, con sugerencias</b><span>Usa el buscador de direcciones del propio Android, limitado al Perú.</span></div></div>
+        <div class="pt rv" style="--d:430ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></div><div><b>O con el GPS del celular</b><span>Pide solo la ubicación aproximada y la convierte en una calle.</span></div></div>
+        <div class="pt rv" style="--d:470ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><div><b>O moviendo el mapa hasta la puerta</b><span>Un alfiler fijo en el centro marca el punto exacto.</span></div></div>
+        <div class="pt rv" style="--d:500ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg></div><div><b>«Mi dirección» queda guardada</b><span>Desde el Perfil; la próxima búsqueda empieza ahí.</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Una decisión de diseño: <b>el cliente nunca ve latitud ni longitud</b>. Escribe su dirección, usa el GPS o mueve el mapa. Y si guarda «Mi dirección», no tiene que repetirla cada vez.</aside>
+</section>
+
+<!-- 5 RESULTADOS -->
+<section class="slide" data-t="Resultados">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Resultados en lista o en mapa, con una recomendación</h2>
+      <div class="pts">
+        <div class="pt rv" style="--d:380ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div><div><b>«Recomendado para ti»</b><span>La IA del sistema sugiere al más adecuado, explica por qué y cuánto tardaría en llegar.</span></div></div>
+        <div class="pt rv" style="--d:430ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/></svg></div><div><b>Lista o mapa con un toque</b><span>En el mapa, marcadores numerados con su ficha y calificación.</span></div></div>
+        <div class="pt rv" style="--d:470ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg></div><div><b>Favoritos que no se pierden</b><span>Se guardan en el teléfono y siguen ahí al cerrar la app.</span></div></div>
+      </div>
+      <div class="tabs-ui rv" style="--d:520ms" id="vistaBtns"><button class="on" data-v="lista">Ver lista</button><button data-v="mapa">Ver mapa</button></div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrRes"></div></div>
+  </div>
+  <aside class="notes">Aquí se ve la <b>IA de recomendación</b> dentro de la app: arriba aparece el recomendado con su motivo y «Llega en ≈ 14 min». Si la recomendación fallara, la lista se ve igual. Cambien a «Ver mapa» para mostrar los marcadores.</aside>
+</section>
+
+<!-- 6 PEDIR Y SEGUIR -->
+<section class="slide" data-t="Pedir y seguir" data-fn="pedir" data-steps="3">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Pedir, seguir y calificar sin salir de la app</h2>
+      <div class="pts" id="pedirPts">
+        <button class="pt rv" style="--d:380ms;background:none;border:0;text-align:left;cursor:pointer;padding:0" data-i="0"><div class="ico">1</div><div><b>Pide el servicio</b><span>Cuenta el problema y deja tu celular; el prestador recibe la solicitud.</span></div></button>
+        <button class="pt rv" style="--d:430ms;background:none;border:0;text-align:left;cursor:pointer;padding:0" data-i="1"><div class="ico">2</div><div><b>Sigue cada etapa</b><span>Pendiente, Confirmado, En camino, En servicio y Finalizada; se actualiza solo cada 5 segundos.</span></div></button>
+        <button class="pt rv" style="--d:470ms;background:none;border:0;text-align:left;cursor:pointer;padding:0" data-i="2"><div class="ico">3</div><div><b>Conversa por chat</b><span>Desde que acepta, coordinan por mensajes y pueden llamarse.</span></div></button>
+        <button class="pt rv" style="--d:500ms;background:none;border:0;text-align:left;cursor:pointer;padding:0" data-i="3"><div class="ico">4</div><div><b>Califica de 1 a 5 estrellas</b><span>Al terminar; suma a la reputación del prestador.</span></div></button>
+      </div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrPedir"></div></div>
+  </div>
+  <aside class="notes">Recorremos el <b>pedido completo</b> con la flecha derecha: pedir, ver las etapas, chatear y calificar. Al enviar la solicitud, la app muestra un aviso en el propio teléfono. Todo esto usa las mismas rutas que la web, así que lo que pasa aquí se ve también allá.</aside>
+</section>
+
+<!-- 7 PRESTADOR -->
+<section class="slide" data-t="Para el prestador" data-fn="reg" data-steps="4">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>El prestador se registra en cinco pasos</h2>
+      <p class="lead rv" style="--d:380ms">Una pregunta por pantalla, con su progreso. Si el servidor rechaza un dato, la app vuelve justo al paso donde se corrige; el botón Atrás retrocede un paso sin perder nada.</p>
+      <div class="tabs-ui rv" style="--d:460ms" id="regBtns"></div>
+      <div class="pts">
+        <div class="pt rv" style="--d:520ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg></div><div><b>Después, su bandeja y su disponibilidad</b><span>Acepta, rechaza, avanza las etapas, llama al cliente y se pone Activo o Inactivo.</span></div></div>
+      </div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrReg"></div></div>
+  </div>
+  <aside class="notes">El registro del prestador es un <b>asistente por pasos</b>: cuenta, datos, servicios, zona en el mapa con su radio y revisión con un lápiz para corregir. Los pasos 3, 4 y 5 son capturas reales de la app. Si algo falla en el servidor, la cuenta se deshace y la app vuelve al paso del error.</aside>
+</section>
+
+<!-- 8 SIN SEÑAL -->
+<section class="slide" data-t="Sin señal">
+  <div class="two rev grow">
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrOff"></div></div>
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Si se cae la señal, la app sigue respondiendo</h2>
+      <div class="pts">
+        <div class="pt rv" style="--d:380ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div><b>Guarda la última búsqueda</b><span>Una pequeña base de datos en el teléfono recuerda los oficios y los últimos resultados.</span></div></div>
+        <div class="pt rv" style="--d:430ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><div><b>Recuerda quién eres</b><span>Sin red, abre igual con el rol correcto.</span></div></div>
+        <div class="pt rv" style="--d:470ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg></div><div><b>Tus favoritos y tu dirección</b><span>Siguen en el teléfono; la dirección se borra al cerrar sesión.</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Pensamos en el <b>celular real, con mala señal</b>. La app guarda en el teléfono la última búsqueda, los oficios, los favoritos y el último perfil conocido. Sin internet no puede pedir un servicio nuevo, pero no se queda en blanco.</aside>
+</section>
+
+<!-- 9 MVVM -->
+<section class="slide" data-t="Cómo está hecha">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Cómo está hecha por dentro</h2>
+  <p class="lead rv" style="--d:340ms;max-width:70ch">Usamos el patrón MVVM: cada parte tiene un solo trabajo y solo conoce a la de al lado. Así se puede probar cada pantalla sin internet.</p>
+  <div class="layers grow rv" style="--d:440ms">
+    <div class="layer v"><span class="tagl">Lo que ves</span><h3>Pantallas</h3><p>Dibujan el estado y avisan cuando tocas algo. No saben de internet ni de bases de datos.</p><ul><li>Hechas con Jetpack Compose</li><li>Tema claro y oscuro</li></ul></div>
+    <div class="arrow" aria-hidden="true"><i></i></div>
+    <div class="layer vm"><span class="tagl">El cerebro de cada pantalla</span><h3>ViewModel</h3><p>Guarda el estado, valida lo que escribes y pide los datos. Sobrevive cuando giras el teléfono.</p><ul><li>11, uno por pantalla</li><li>Trabajo en segundo plano</li></ul></div>
+    <div class="arrow" aria-hidden="true"><i></i></div>
+    <div class="layer m"><span class="tagl">De dónde salen los datos</span><h3>Repositorios</h3><p>Esconden si el dato viene del servidor, del teléfono o del GPS.</p><ul><li>Servidor Spring Boot</li><li>Base local Room</li><li>Firebase y ubicación</li></ul></div>
+  </div>
+  <div class="flowtxt rv" style="--d:540ms">Ejemplo: <span>tocas «Aceptar»</span>→<span>el ViewModel lo pide</span>→<span>el repositorio llama al servidor</span>→<span>la pantalla se actualiza</span></div>
+  <aside class="notes">Esta es la parte técnica, contada simple. <b>MVVM</b> separa lo que se ve, la lógica de cada pantalla y el origen de los datos. Gracias a eso, en las pruebas reemplazamos el servidor por uno falso y probamos cada pantalla sin internet. Hay once ViewModel, uno por pantalla.</aside>
+</section>
+
+<!-- 10 SISTEMA -->
+<section class="slide" data-t="Conectada al sistema">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Conectada al mismo sistema que la web</h2>
+  <div class="sys grow rv" style="--d:380ms" id="sys">
+    <svg class="w" id="sysw" aria-hidden="true"></svg>
+    <div class="n" data-node="app" style="left:90px;top:170px"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><b>App Android</b><small>Kotlin y Compose</small></div></div>
+    <div class="n" data-node="fb" style="left:650px;top:10px"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><div><b>Firebase</b><small>Solo la identidad: correo y contraseña</small></div></div>
+    <div class="n" data-node="sp" style="left:650px;top:170px"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></div><div><b>Spring Boot</b><small>Búsqueda, pedidos, chat y calificaciones</small></div></div>
+    <div class="n" data-node="dj" style="left:650px;top:330px"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><div><b>Web y Django</b><small>La misma cuenta y la administración</small></div></div>
+    <div class="n" data-node="db" style="left:1150px;top:250px;width:260px"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg></div><div><b>Una base de datos</b><small>Lo mismo para todos</small></div></div>
+    <div class="leg"><span><i style="border-color:var(--accent)"></i>quién eres</span><span><i></i>los datos</span></div>
+  </div>
+  <p class="note rv" style="--d:480ms">Lo que el cliente hace en la app lo ve el prestador en la web, y al revés. Una cuenta suspendida por el administrador tampoco puede entrar a la app.</p>
+  <aside class="notes">La app no tiene datos propios en la nube: <b>Firebase solo dice quién eres</b>, y todo lo demás va a Spring Boot, que usa la misma base que Django y la web. Por eso una solicitud hecha desde el celular aparece en la web del prestador.</aside>
+</section>
+
+<!-- 11 CURSO -->
+<section class="slide" data-t="Temas del curso">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Lo que aprendimos en el curso, aplicado</h2>
+  <div class="weeks grow">
+    <div class="wk rv" style="--d:360ms"><span class="n">Semanas 5 y 6</span><h3>Navegación</h3><p>Pestañas por rol y transiciones entre pantallas.</p></div>
+    <div class="wk rv" style="--d:410ms"><span class="n">Semana 8</span><h3>Datos en el teléfono</h3><p>Room para la caché y los favoritos; preferencias para «Mi dirección».</p></div>
+    <div class="wk rv" style="--d:450ms"><span class="n">Semanas 9 y 10</span><h3>Servicios web</h3><p>Retrofit contra la API: búsqueda, solicitudes, recomendación y chat.</p></div>
+    <div class="wk rv" style="--d:480ms"><span class="n">Semanas 11 y 12</span><h3>Firebase, ubicación y mapas</h3><p>Ingreso con Firebase, GPS, Google Maps y avisos en el teléfono.</p></div>
+  </div>
+  <aside class="notes">Aquí conectamos con el curso de Móviles: <b>cada tema tiene su lugar en la app</b>. Navegación en las semanas 5 y 6, datos locales en la 8, servicios web en la 9 y 10, y Firebase, ubicación, mapas y notificaciones en la 11 y 12.</aside>
+</section>
+
+<!-- 12 DETALLES -->
+<section class="slide" data-t="Detalles">
+  <div class="two grow">
+    <div class="col">
+      <h2 class="kw" style="--d0:60ms" data-kw>Detalles que se notan al usarla</h2>
+      <div class="pts">
+        <div class="pt rv" style="--d:380ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg></div><div><b>Tema claro y oscuro</b><span>Material 3 con los colores de la marca. Pruébalo con los botones.</span></div></div>
+        <div class="pt rv" style="--d:430ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/></svg></div><div><b>Ícono propio y arranque animado</b><span>El alfiler cae, el radio se abre y la llave gira en menos de un segundo.</span></div></div>
+        <div class="pt rv" style="--d:470ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg></div><div><b>Pequeñas animaciones</b><span>El corazón de favorito late, la línea de tiempo avanza y los botones responden al toque.</span></div></div>
+      </div>
+      <div class="tabs-ui rv" style="--d:520ms" id="temaBtns"><button class="on" data-t="claro">Tema claro</button><button data-t="oscuro">Tema oscuro</button></div>
+    </div>
+    <div class="phone rv pop" style="--d:250ms" aria-hidden="true"><div class="scr" id="scrTema"></div></div>
+  </div>
+  <aside class="notes">Cuidamos el <b>acabado</b>: tema oscuro automático, un ícono propio con su animación de arranque y microanimaciones cortas. Cambien a «Tema oscuro» para ver la misma pantalla de noche.</aside>
+</section>
+
+<!-- 13 GALERÍA -->
+<section class="slide" data-t="Así se ve">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Así se ve en el emulador</h2>
+  <div class="gal grow" id="gal"></div>
+  <p class="note rv f" style="--d:500ms">Capturas reales de la app en un emulador con Android 16.</p>
+  <aside class="notes">Estas sí son <b>capturas reales</b> de la app: el ingreso y tres pasos del registro del prestador. Si hay tiempo, mostramos la app en vivo en el emulador.</aside>
+</section>
+
+<!-- 14 CALIDAD -->
+<section class="slide" data-t="Pruebas y siguientes pasos">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Probada, y con los siguientes pasos claros</h2>
+  <div class="q grow">
+    <div class="qcard rv" style="--d:380ms">
+      <div class="big"><span data-n="__ANDROID_TESTS__">__ANDROID_TESTS__</span><small>pruebas unitarias</small></div>
+      <div class="qrow"><span>Pantallas (ViewModel)</span><b>__VM_TESTS__</b></div>
+      <div class="qrow"><span>Conexión con el servidor</span><b>__API_TESTS__</b></div>
+      <div class="qrow"><span>Reglas y formatos</span><b>__OTRAS_TESTS__</b></div>
+      <p class="note">__TESTS_NOTA__</p>
+    </div>
+    <div class="qcard rv" style="--d:440ms">
+      <h3 style="font-size:26px">Lo que sigue en la app</h3>
+      <div class="todo">
+        <div><span class="ico or" style="width:40px;height:40px;font-size:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg></span><span><b>Avisos push en la app.</b> Hoy los avisos instantáneos llegan a la web del prestador; la app muestra uno al enviar la solicitud.</span></div>
+        <div><span class="ico" style="width:40px;height:40px;font-size:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/></svg></span><span><b>Verificar el DNI desde la app.</b> Hoy se hace desde la web, con la cámara del celular.</span></div>
+        <div><span class="ico or" style="width:40px;height:40px;font-size:20px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Subir certificados</b> desde el teléfono.</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Cerramos con la <b>calidad</b>: las pruebas unitarias cubren las pantallas, la conexión con el servidor y las reglas. Y somos claros con lo que falta en la app: avisos push propios, verificación del DNI y certificados, que hoy se hacen desde la web.</aside>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide dark end" data-t="Gracias">
+  <div class="amb" aria-hidden="true"><i></i><i></i></div>
+  <h2 class="kw" style="--d0:100ms" data-kw>¡Gracias!</h2>
+  <p class="lead rv" style="font-size:30px;--d:380ms">¿Preguntas sobre la app?</p>
+  <div class="team rv" style="--d:480ms"><div><b>Renzo León</b>Scrum Master</div><div><b>David Valcarcel</b>Product Owner</div><div><b>Luis Abad</b>Development Team</div></div>
+</section>
+
+<nav class="navb" id="navb">
+  <span class="bm">Chamba<b>PE</b> · Android</span>
+  <div class="dots" id="dots"></div>
+  <button class="nb" id="pv" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nb" id="nx" aria-label="Siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="num" id="num"></span>
+  <button class="nb" id="ntBtn" aria-label="Notas del expositor (N)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg></button>
+  <button class="nb" id="fsBtn" aria-label="Pantalla completa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</nav>
+<div id="notas" role="note"></div>
+</div>
+
+<script>
+const IMG=__IMG_JSON__;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pdf=/[?&]pdf\b/.test(location.search);
+if(pdf)document.documentElement.classList.add('pdf');
+const slides=$$('.slide');let cur=0;const stepOf=slides.map(()=>0);
+const fmt=n=>n.toLocaleString('es-ES');
+
+/* titulares palabra por palabra */
+$$('[data-kw]').forEach(h=>{let i=0;const wrap=node=>{[...node.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}const s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=t;f.appendChild(s)});n.replaceWith(f)}else if(n.nodeType===1)wrap(n)})};wrap(h)});
+
+/* ---------- piezas de pantalla ---------- */
+const SB='<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+const NAVC=a=>`<div class="nav">${[['⌂','Inicio'],['♡','Favoritos'],['☰','Solicitudes'],['◉','Perfil']].map(([i,l],k)=>`<span class="${k===a?'on':''}"><i>${i}</i>${l}</span>`).join('')}</div>`;
+const NAVP=a=>`<div class="nav">${[['✉','Recibidas'],['⏻','Disponibilidad'],['◉','Perfil']].map(([i,l],k)=>`<span class="${k===a?'on':''}"><i>${i}</i>${l}</span>`).join('')}</div>`;
+const SECS=[['Urgente','Algo se rompió y no puede esperar','#C2412D'],['Hogar','Arreglos y cuidado de tu casa','#16734F'],['Residencial','Edificios, condominios y áreas comunes','#2463A6'],['Empresas','Oficinas, locales y talleres','#8A5100']];
+const INICIO=(q='')=>`${SB}<div class="body in">
+  <div class="loc">📍 Servicio en <b>Av. Cascanueces 2221, Santa Anita</b></div>
+  <div><div class="hello">Hola, Carla</div><div class="ttl">¿Qué necesitas hoy?</div></div>
+  <div class="search">🔍 ${q?`<b>${q}</b>`:'Busca: gasfitero, pintor, wifi…'}</div>
+  <div class="grid4">${SECS.map(([t,d,c])=>`<div class="sec" style="--c:${c}"><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+  <div class="h">Lo más pedido</div>
+  <div class="chipsr">${['Gasfitería','Electricidad','Limpieza','Cerrajería'].map(x=>`<span>${x}</span>`).join('')}</div>
+</div>${NAVC(0)}`;
+const CARD=(av,n,sub,km,eta)=>`<div class="card"><span class="av">${av}</span><div><b>${n}</b><small>${sub}</small></div><span class="km">${km}<small>${eta}</small></span></div>`;
+const REC=`<div class="rec"><span class="tag">★ Recomendado para ti</span>${CARD('J','Jorge M.','Gasfitería · 4,8 ★','1,2 km','≈ 14 min').replace('class="card"','class="card" style="border:0"')}<p>Es el más cercano, tiene 4,8 ★ y está libre.</p><div class="btn">Ver y pedir · Llega en ≈ 14 min</div></div>`;
+const RES={
+  lista:`${SB}<div class="body in"><div class="appbar">← Urgente</div><div class="seg"><span class="on">Lista</span><span>Mapa</span></div>${REC}${CARD('R','Rosa T.','Gasfitería · 4,6 ★','2,0 km','≈ 16 min')}${CARD('L','Luis P.','Gasfitería · 4,9 ★','3,4 km','≈ 20 min')}</div>${NAVC(0)}`,
+  mapa:`${SB}<div class="body in"><div class="appbar">← Urgente</div><div class="seg"><span>Lista</span><span class="on">Mapa</span></div><div class="map"><span class="me"></span><span class="pin best" style="left:62%;top:40%"><span>1</span></span><span class="pin" style="left:30%;top:34%"><span>2</span></span><span class="pin" style="left:55%;top:78%"><span>3</span></span></div>${CARD('J','1 · Jorge M.','Gasfitería · 4,8 ★','1,2 km','≈ 14 min')}</div>${NAVC(0)}`,
+};
+const UBIC=`${SB}<div class="body"><div class="map" style="min-height:330px"><span class="me"></span><span class="pin" style="left:46%;top:52%;background:#3F7FD9"><span>⌂</span></span></div></div>
+  <div class="sheet"><b style="font-size:16px">¿Dónde necesitas el servicio?</b>
+  <div class="field f"><label>Calle y número, o distrito</label>Av. Cascanueces 22|</div>
+  <div class="opt"><i>📍</i><div><b>Av. Cascanueces 2221</b><small>Santa Anita, Lima</small></div></div>
+  <div class="opt"><i>◎</i><div><b>Usar mi ubicación actual</b><small>Con el GPS de tu celular</small></div></div>
+  <div class="opt" style="border:0"><i>✥</i><div><b>Elegir en el mapa</b><small>Mueve el mapa hasta tu puerta</small></div></div></div>`;
+const PEDIR=[
+  `${SB}<div class="body in"><div class="appbar">← Pide el servicio</div>${CARD('J','Jorge M.','Gasfitería · verificado','1,2 km','≈ 14 min')}<div class="field f"><label>¿Qué necesitas?</label>Se rompió el caño de la cocina y gotea.</div><div class="field"><label>Tu celular (9 dígitos)</label>987 654 321</div><div class="btn">Enviar solicitud</div><div class="toast">✓ Solicitud enviada a Jorge M. Sigue su estado en Solicitudes.</div></div>${NAVC(2)}`,
+  `${SB}<div class="body in"><div class="appbar">Solicitudes</div>${CARD('J','Jorge M.','Gasfitería · #42','En camino','≈ 14 min')}<div class="tl"><div class="ok"><i>✓</i>Pendiente</div><div class="ok"><i>✓</i>Confirmado</div><div class="ok now"><i>✓</i>En camino</div><div><i></i>En servicio</div><div><i></i>Finalizada</div></div><div class="btn out">Chat</div></div>${NAVC(2)}`,
+  `${SB}<div class="body in"><div class="appbar">← Jorge M. <span style="margin-left:auto">📞</span></div><div class="hello">Solicitud #42 · Gasfitería</div><div class="bub ot">Hola Carla, ya salgo. ¿Es el edificio verde?</div><div class="bub me">Sí, depa 302. ¡Gracias!</div><div class="bub ot">Llego en 10 minutos.</div><div style="flex:1"></div><div class="field">Escribe un mensaje</div></div>`,
+  `${SB}<div class="body in"><div class="appbar">Solicitudes</div>${CARD('J','Jorge M.','Gasfitería · #42','Finalizada','')}<div class="ttl" style="text-align:center;margin-top:10px">¿Cómo te fue?</div><div class="stars">${[1,2,3,4,5].map(i=>`<span style="animation-delay:${80+i*60}ms">★</span>`).join('')}</div><div class="field">Llegó rápido y dejó todo limpio.</div><div class="btn">Calificar</div></div>${NAVC(2)}`,
+];
+const REGP=[['Tu cuenta','Con este correo y contraseña ingresarás a la app.'],['Tus datos','Los usamos para verificar tu identidad con tu DNI.'],['Tus servicios','Elige todo lo que sabes hacer. Puedes marcar varios.'],['Tu zona','Marca en el mapa desde dónde trabajas y hasta dónde llegas.'],['Revisa y envía','Confirma que todo esté bien. Toca el lápiz para corregir.']];
+const REGIMG=[null,null,'movil-registro-servicios','movil-registro-zona','movil-registro-revision'];
+const REG=i=>REGIMG[i]&&IMG[REGIMG[i]]?`<img class="cap" src="${IMG[REGIMG[i]]}" alt="">`:`${SB}<div class="body in"><div class="appbar">← Crear cuenta de prestador</div><div class="stepl">Paso ${i+1} de 5: ${REGP[i][0]}</div><div class="prog"><i style="width:${(i+1)*20}%"></i></div><div class="ttl">${REGP[i][0]}</div><div class="hello">${REGP[i][1]}</div>${i===0?'<div class="field f"><label>Correo</label>joel.rivas@correo.pe</div><div class="field"><label>Contraseña</label>••••••••</div>':'<div class="field f"><label>Nombres</label>Joel</div><div class="field"><label>Apellidos</label>Rivas Quispe</div><div class="field"><label>DNI</label>45678912</div><div class="field"><label>Celular</label>987 111 222</div>'}<div style="flex:1"></div><div class="btn">Siguiente</div></div>`;
+const OFF=`${SB}<div class="body in"><div class="offline">✈ Sin conexión · mostrando tu última búsqueda</div><div class="appbar">← Urgente</div>${CARD('J','Jorge M.','Gasfitería · 4,8 ★','1,2 km','guardado')}${CARD('R','Rosa T.','Gasfitería · 4,6 ★','2,0 km','guardado')}${CARD('V','Vidriería Lima','Vidriería · 4,7 ★','2,6 km','guardado')}<div class="hello" style="text-align:center">Cuando vuelva la señal, se actualiza solo.</div></div>${NAVC(0)}`;
+const PRESTA=`${SB}<div class="body in"><div class="appbar">Disponibilidad</div><div class="sw"><div><b style="font-size:16px">Activo</b><div class="hello">Apareces en las búsquedas y puedes recibir solicitudes.</div></div><span class="t"></span></div><div class="hello" style="color:#16734F;font-weight:700">✓ Perfil verificado: los clientes pueden encontrarte.</div><div class="h">Recibidas</div>${CARD('C','Carla R.','Fuga en la cocina · 1,2 km','Pendiente','ahora')}<div style="display:flex;gap:8px"><div class="btn" style="flex:1">Aceptar</div><div class="btn out" style="flex:1">Rechazar</div></div></div>${NAVP(1)}`;
+
+function pinta(el,html){el.innerHTML=html}
+/* roles */
+function setRol(r){$$('.role').forEach((b,k)=>b.classList.toggle('on',k===r));pinta($('#scrRol'),r?PRESTA:INICIO())}
+$$('.role').forEach(b=>b.onclick=()=>{stepOf[cur]=+b.dataset.r;setRol(+b.dataset.r)});
+/* buscador: sinónimos reales de ui/Rubros.kt */
+const SYN=[['plomero','Gasfitería'],['agua','Gasfitería'],['luz','Electricidad'],['llave','Cerrajería'],['wifi','Redes e internet'],['pared','Pintura']];
+$('#syn').innerHTML=SYN.map(([w],k)=>`<button data-k="${k}" class="${k?'':'on'}">«${w}»</button>`).join('');
+function setSyn(k){$$('#syn button').forEach((b,j)=>b.classList.toggle('on',j===k));$('#synOut').innerHTML=`«${SYN[k][0]}» lleva a <b>${SYN[k][1]}</b>`;pinta($('#scrInicio'),INICIO(SYN[k][0]))}
+$$('#syn button').forEach(b=>b.onclick=()=>setSyn(+b.dataset.k));
+/* resultados */
+function setVista(v){$$('#vistaBtns button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));pinta($('#scrRes'),RES[v])}
+$$('#vistaBtns button').forEach(b=>b.onclick=()=>setVista(b.dataset.v));
+/* registro */
+$('#regBtns').innerHTML=REGP.map(([t],k)=>`<button data-k="${k}" class="${k?'':'on'}">${k+1}. ${t}</button>`).join('');
+function setReg(k){$$('#regBtns button').forEach((b,j)=>b.classList.toggle('on',j===k));pinta($('#scrReg'),REG(k))}
+$$('#regBtns button').forEach(b=>b.onclick=()=>{stepOf[cur]=+b.dataset.k;setReg(+b.dataset.k)});
+/* pedir */
+function setPedir(k){$$('#pedirPts .pt').forEach((b,j)=>{b.style.opacity=j===k?1:.45});pinta($('#scrPedir'),PEDIR[k])}
+$$('#pedirPts .pt').forEach(b=>b.onclick=()=>{stepOf[cur]=+b.dataset.i;setPedir(+b.dataset.i)});
+/* tema */
+function setTema(t){$$('#temaBtns button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const s=$('#scrTema');s.classList.toggle('darkm',t==='oscuro');pinta(s,RES.lista)}
+$$('#temaBtns button').forEach(b=>b.onclick=()=>setTema(b.dataset.t));
+/* galería */
+const GAL=[['movil-ingreso','Ingreso'],['movil-registro-servicios','Registro: servicios'],['movil-registro-zona','Registro: zona'],['movil-registro-revision','Registro: revisión']].filter(([k])=>IMG[k]);
+$('#gal').innerHTML=GAL.map(([k,l])=>`<figure><div class="mini"><img src="${IMG[k]}" alt="App Android: ${l}"></div><figcaption>${l}</figcaption></figure>`).join('');
+/* pantallas iniciales */
+pinta($('#scrUbic'),UBIC);pinta($('#scrOff'),OFF);setRol(0);setSyn(0);setVista('lista');setReg(0);setPedir(0);setTema('claro');
+pinta($('.cover .scr'),$('.cover .scr').innerHTML+INICIO());
+
+const R={rol:s=>setRol(s),pedir:s=>setPedir(s),reg:s=>setReg(s)};
+/* líneas del sistema: de borde a borde de cada tarjeta */
+function drawSys(){const box=$('#sys'),svg=$('#sysw');if(!box.offsetWidth)return;const s=box.getBoundingClientRect().width/box.offsetWidth||1,b=box.getBoundingClientRect();
+  const r=k=>{const e=box.querySelector(`[data-node="${k}"]`).getBoundingClientRect();return {l:(e.left-b.left)/s,r:(e.right-b.left)/s,y:(e.top-b.top+e.height/2)/s}};
+  svg.innerHTML=[['app','fb','id'],['app','sp',''],['sp','db',''],['dj','db','']].map(([a,c,cl])=>{const A=r(a),C=r(c),m=(A.r+C.l)/2;return `<path class="${cl}" d="M${A.r} ${A.y} C${m} ${A.y} ${m} ${C.y} ${C.l} ${C.y}"/>`}).join('')}
+new ResizeObserver(drawSys).observe($('#sys'));
+
+/* ---------- notas del expositor ---------- */
+let notasOn=false;
+function pintaNotas(){const a=slides[cur].querySelector('aside.notes');$('#notas').innerHTML=a?a.innerHTML+'<small>Notas del expositor · N para ocultar</small>':'<small>Sin notas en esta diapositiva</small>';$('#notas').classList.toggle('on',notasOn)}
+
+/* ---------- navegación ---------- */
+$('#dots').innerHTML=slides.map((s,i)=>`<button aria-label="Ir a ${s.dataset.t}" data-i="${i}"></button>`).join('');
+$$('#dots button').forEach(b=>b.onclick=()=>show(+b.dataset.i,0));
+const maxStep=i=>+(slides[i].dataset.steps||0);
+function countUp(sl){sl.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;if(reduce||!n){el.textContent=fmt(n);return}const t0=performance.now()+250;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1000));el.textContent=fmt(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function show(i,step){
+  const prev=cur;cur=Math.max(0,Math.min(slides.length-1,i));
+  stepOf[cur]=step==='max'?maxStep(cur):(step||0);
+  slides.forEach((s,j)=>{const was=s.classList.contains('on');s.classList.toggle('on',j===cur);s.classList.toggle('back',j<cur);if(j===cur&&!was){s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}});
+  const fn=slides[cur].dataset.fn;if(fn)R[fn](stepOf[cur]);
+  if(cur!==prev||!show.did)countUp(slides[cur]);show.did=true;
+  $$('#dots button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+  $('#num').textContent=`${String(cur+1).padStart(2,'0')} / ${slides.length}`;
+  $('#prog').style.setProperty('--p',(cur+1)/slides.length);
+  $('#deck').classList.toggle('on-dark',slides[cur].classList.contains('dark'));
+  pintaNotas();
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+function next(){const m=maxStep(cur);if(stepOf[cur]<m){stepOf[cur]++;R[slides[cur].dataset.fn](stepOf[cur])}else if(cur<slides.length-1)show(cur+1,0)}
+function prev(){if(stepOf[cur]>0){stepOf[cur]--;R[slides[cur].dataset.fn](stepOf[cur])}else if(cur>0)show(cur-1,'max')}
+function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#nx').onclick=next;$('#pv').onclick=prev;$('#fsBtn').onclick=toggleFs;$('#ntBtn').onclick=()=>{notasOn=!notasOn;pintaNotas()};
+addEventListener('keydown',e=>{const k=e.key;const onCtl=e.target.closest&&e.target.closest('button,a,input');
+  if(['ArrowRight','PageDown'].includes(k)||((k===' '||k==='Enter')&&!onCtl)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='Home')show(0,0);else if(k==='End')show(slides.length-1,0);
+  else if(k==='f'||k==='F')toggleFs();else if(k==='n'||k==='N'){notasOn=!notasOn;pintaNotas()}});
+function fit(){$('#deck').style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900))}
+addEventListener('resize',fit);fit();
+
+if(pdf){
+  /* cada diapositiva en un estado representativo */
+  $('.cover .splash')?.remove();setRol(0);setSyn(0);setVista('lista');setReg(3);setPedir(1);setTema('oscuro');
+  slides.forEach((s,i)=>{s.querySelectorAll('[data-n]').forEach(el=>el.textContent=fmt(+el.dataset.n));s.insertAdjacentHTML('beforeend',`<div class="pagefoot">ChambaPE · Android · ${i+1} / ${slides.length}</div>`)});
+  requestAnimationFrame(()=>{drawSys();document.body.dataset.listo='1'});
+}else{
+  const st=parseInt((location.hash||'').slice(1),10);show(st>0&&st<=slides.length?st-1:0,0);
+}
+</script>
+</body>
+</html>

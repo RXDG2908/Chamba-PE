@@ -1,0 +1,13 @@
+flowchart LR
+  U["Navegador o celular"] -- "HTTPS 443" --> N
+  subgraph SRV["Servidor Ubuntu (VPS)"]
+    N["Nginx<br/>HTTPS con Let's Encrypt"]
+    N -- "/ (archivos de React)" --> WEB["web-portal/dist"]
+    N -- "/api/prestadores/buscar · rubros<br/>/api/ia · /api/servicios/solicitudes<br/>/api/usuarios/disponibilidad · /api/calificaciones" --> SP["Spring Boot :8080<br/>servicio systemd"]
+    N -- "resto de /api · /admin · /media" --> DJ["Django con Gunicorn :8000<br/>servicio systemd"]
+    N -- "/static" --> ST["staticfiles/"]
+    SP --> DB[("db.sqlite3<br/>(o PostgreSQL)")]
+    DJ --> DB
+  end
+  SP -. "FCM" .-> FB["Firebase"]
+  DJ -. "FCM" .-> FB

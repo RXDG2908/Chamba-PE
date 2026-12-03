@@ -34,6 +34,8 @@ Proyecto Integrador — Diseño y Desarrollo de Software · IV ciclo · Tecsup 2
 | [docs/EXPOSICION_HU19.md](docs/EXPOSICION_HU19.md) · [docs/exposicion-renzo-sprint1-2.md](docs/exposicion-renzo-sprint1-2.md) | Guías de exposición y pruebas en vivo |
 | [docs/sprint2-review.md](docs/sprint2-review.md) | Cierre del Sprint 2: estado por tarea, guion de la demo y propuesta de retrospectiva |
 | [docs/API_RECOMENDACION.md](docs/API_RECOMENDACION.md) · [docs/API_VERIFICACION_FACIAL.md](docs/API_VERIFICACION_FACIAL.md) | Recomendación con IA (HU-10) y reconocimiento facial (HU-20) |
+| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | **Cómo desplegar en un servidor:** Nginx, Gunicorn, Spring Boot, HTTPS, actualización y respaldos |
+| [docs/diagramas/](docs/diagramas/) | Diagramas de arquitectura, MER, Gantt, burndown y despliegue, con su fuente |
 | [docs/graficos/](docs/graficos/) | Gráficos del README (SVG con modo oscuro) y el script que los genera |
 
 ---

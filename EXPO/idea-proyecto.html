@@ -39,6 +39,18 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .dark .lead{color:#CFE3D8}
 .hl{color:var(--accent)}
 .grow{flex:1;min-height:0}
+.arq2{position:relative;width:1408px;height:540px;margin-top:8px}
+.arq2-l{position:absolute;inset:0;width:100%;height:100%}
+.arq2-l line{stroke:#55675E;stroke-width:2.5;marker-end:url(#arq2m)}
+.arq2 .a2{position:absolute;width:376px;height:148px;padding:24px 30px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.arq2 .a2 small{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.arq2 .a2 h3{font-size:32px;font-weight:900;line-height:1.15}
+.arq2 .a2 p{font-size:20px;color:var(--muted)}
+.arq2 .a2.a2s{background:var(--soft);border-color:var(--brand)}
+.arq2 .a2.a2d{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff}
+.arq2 .a2.a2d small{color:#8FD9B6}.arq2 .a2.a2d p{color:#D5E8DE}
+.arq2 .a2p{position:absolute;top:452px;width:450px;height:70px;padding:0 26px;display:flex;align-items:center;gap:10px;font-size:20px;color:var(--muted);border-radius:16px}
+.arq2 .a2p b{color:var(--fg);font-weight:800}
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:26px 28px}
 .ico{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--soft);color:var(--brand);font-size:30px;flex:none}
 .ico.or{background:var(--accent-soft);color:var(--accent-ink)}
@@ -733,6 +745,30 @@ html.pdf .flow i{transform:none}
         <li>SQLite mientras desarrollamos; PostgreSQL para producción.</li>
       </ul></div>
     </div>
+  </div>
+</section>
+
+
+<!-- DOS CLIENTES, DOS APIS, UNA BASE -->
+<section class="slide" data-p="l" data-t="Dos clientes, dos APIs">
+  <h2 class="kw" style="--d0:60ms;max-width:none" data-kw>Dos clientes, dos APIs, una base</h2>
+  <div class="arq2">
+    <svg class="arq2-l rv f" style="--d:620ms" viewBox="0 0 1408 540" aria-hidden="true">
+      <defs><marker id="arq2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#55675E"/></marker></defs>
+      <line x1="382" y1="74" x2="508" y2="74"/>
+      <line x1="382" y1="112" x2="560" y2="254"/>
+      <line x1="382" y1="336" x2="508" y2="336"/>
+      <line x1="898" y1="120" x2="1024" y2="196"/>
+      <line x1="898" y1="322" x2="1024" y2="250"/>
+    </svg>
+    <div class="card a2 rv" style="--d:380ms;left:0;top:0"><small>Cliente</small><h3>Web</h3><p>React + Vite</p></div>
+    <div class="card a2 rv" style="--d:440ms;left:0;top:262px"><small>Cliente</small><h3>App Android</h3><p>Kotlin · Compose · MVVM</p></div>
+    <div class="card a2 rv" style="--d:500ms;left:516px;top:0"><small>Administración</small><h3>API Django</h3><p>Admin y verificación con IA</p></div>
+    <div class="card a2 a2s rv" style="--d:560ms;left:516px;top:262px"><small>Usuario: cliente y prestador</small><h3>API Spring Boot</h3><p>Búsqueda, solicitudes y chat</p></div>
+    <div class="card a2 a2d rv pop" style="--d:700ms;left:1032px;top:131px"><small>Datos</small><h3>Una sola base</h3><p>Relacional (SQLite / PostgreSQL)</p></div>
+    <div class="card a2p rv" style="--d:780ms;left:0"><b>Firebase</b> login y avisos push</div>
+    <div class="card a2p rv" style="--d:830ms;left:479px"><b>Google Maps</b> mapas en web y app</div>
+    <div class="card a2p rv" style="--d:880ms;left:958px"><b>IA</b> DNI, rostro y recomendación</div>
   </div>
 </section>
 

@@ -12,6 +12,8 @@ import pe.tecsup.chambape.data.auth.AuthRepository
 import pe.tecsup.chambape.data.auth.FirebaseAuthRepository
 import pe.tecsup.chambape.data.local.AlmacenDireccion
 import pe.tecsup.chambape.data.local.AlmacenDireccionPreferencias
+import pe.tecsup.chambape.data.local.AlmacenServidor
+import pe.tecsup.chambape.data.local.AlmacenServidorPreferencias
 import pe.tecsup.chambape.data.local.AppDatabase
 import pe.tecsup.chambape.data.remote.RetrofitClient
 import pe.tecsup.chambape.data.repository.DisponibilidadRepository
@@ -36,7 +38,11 @@ import pe.tecsup.chambape.device.UbicacionProvider
 class AppContainer(context: Context) {
     private val alcanceApp = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val baseDatos = AppDatabase.crear(context)
-    private val api = RetrofitClient.crear(RetrofitClient.urlParaEsteEquipo(BuildConfig.API_BASE_URL, RetrofitClient.esEmulador()))
+    // El servidor se puede cambiar en la pantalla de ingreso (p. ej. al link público de una demo).
+    val servidor: AlmacenServidor = AlmacenServidorPreferencias(
+        context, RetrofitClient.urlParaEsteEquipo(BuildConfig.API_BASE_URL, RetrofitClient.esEmulador()),
+    )
+    private val api = RetrofitClient.crear(servidor.porDefecto) { servidor.actual.value }
 
     // Firebase solo para la identidad; el rol y el prestador salen de Django (GET /api/usuarios/yo/).
     val authRepository: AuthRepository = FirebaseAuthRepository(

@@ -261,9 +261,15 @@ object RetrofitClient {
     fun esEmulador(): Boolean = android.os.Build.HARDWARE in setOf("ranchu", "goldfish") ||
         android.os.Build.FINGERPRINT.startsWith("generic") || android.os.Build.PRODUCT.startsWith("sdk_gphone")
 
-    fun crear(baseUrl: String): ApiService =
+    /** [servidorActual]: el servidor elegido en el teléfono; si se da, cada petición va ahí (ver [InterceptorServidor]). */
+    fun crear(baseUrl: String, servidorActual: (() -> String)? = null): ApiService =
         Retrofit.Builder()
             .baseUrl(baseUrl)
+            .apply {
+                if (servidorActual != null) {
+                    client(okhttp3.OkHttpClient.Builder().addInterceptor(InterceptorServidor(servidorActual)).build())
+                }
+            }
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)

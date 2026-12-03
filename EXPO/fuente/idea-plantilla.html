@@ -526,6 +526,17 @@ html.pdf .case h3{font-size:23px}
 .verb p{font-size:16.5px;color:var(--muted);line-height:1.4;margin-top:3px}
 html.pdf .flow i{transform:none}
 
+/* ---------- quién expone cada diapositiva ---------- */
+.presenter,.slide>.presenter{position:absolute;top:28px;right:40px;z-index:6;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 16px 5px 5px;box-shadow:0 6px 18px -12px rgba(13,74,51,.35)}
+.presenter i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px;background:var(--pc)}
+.presenter small{font-size:13px;font-weight:600;color:var(--muted)}
+.dark .presenter{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#F1F6F3;box-shadow:none}
+.dark .presenter small{color:#CFE3D8}
+/* al cambiar de expositor, la etiqueta aparece con un leve rebote */
+.slide.on .presenter.turno{animation:turno .7s cubic-bezier(.3,1.4,.5,1) .15s both}
+@keyframes turno{from{opacity:0;transform:translateY(-10px) scale(.94)}to{opacity:1;transform:none}}
+.ovg em{font-style:normal;font-size:14px;color:#CFE3D8;font-weight:600}
+
 /* vista general */
 .ov{position:absolute;inset:0;background:rgba(10,30,22,.94);z-index:20;padding:60px 80px;display:flex;flex-direction:column;gap:26px;color:#fff;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .ov.on{opacity:1;visibility:visible;transition:opacity .25s ease}
@@ -556,7 +567,7 @@ html.pdf .flow i{transform:none}
 <div class="prog" id="prog"></div>
 
 <!-- 1 PORTADA -->
-<section class="slide dark cover" data-t="Portada">
+<section class="slide dark cover" data-p="r" data-t="Portada">
   <div class="amb" aria-hidden="true"><i></i><i></i></div>
   <div class="logo rv f" style="--d:0ms"><span class="mk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L18 13l-7 7a2.1 2.1 0 0 1-3-3l7-7 1.7-1.7a4 4 0 0 0-2-2z"/></svg></span>Chamba<b>PE</b></div>
   <h1 class="kw" style="--d0:150ms" data-kw>Encuentra quién te ayude, <span class="hl">cerca de ti.</span></h1>
@@ -578,7 +589,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 2 PROBLEMA -->
-<section class="slide" data-t="El problema">
+<section class="slide" data-p="r" data-t="El problema">
   <h2 class="kw" style="--d0:60ms" data-kw>Un imprevisto no puede esperar</h2>
   <p class="quote rv" style="--d:420ms">Se rompe una tubería, se va la luz, te quedas afuera de tu casa. Necesitas a alguien <span class="now">ahora</span>, <span class="strike">no la próxima semana</span>.</p>
   <div class="pains grow" style="align-content:end">
@@ -589,7 +600,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 3 SOLUCIÓN -->
-<section class="slide" data-t="La solución">
+<section class="slide" data-p="r" data-t="La solución">
   <div class="sol grow">
     <div style="display:flex;flex-direction:column;gap:24px">
       <h2 class="kw" style="--d0:60ms" data-kw>El delivery de los servicios</h2>
@@ -615,14 +626,14 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 4 CASOS -->
-<section class="slide" data-t="Casos de uso" data-steps="4" data-fn="casos">
+<section class="slide" data-p="r" data-t="Casos de uso" data-steps="4" data-fn="casos">
   <h2 class="kw" style="--d0:60ms" data-kw>Situaciones reales, solución en minutos</h2>
   <div class="cases grow" id="cases"></div>
   <div class="hint rv f" style="--d:700ms">Casos de la sección «Urgente» · toca una tarjeta o presiona <kbd>→</kbd> para ver la solución; el tiempo es el que estima la app</div>
 </section>
 
 <!-- 5 CÓMO FUNCIONA -->
-<section class="slide" data-t="Cómo funciona" data-steps="4" data-fn="como">
+<section class="slide" data-p="r" data-t="Cómo funciona" data-steps="4" data-fn="como">
   <div class="how grow">
     <div style="display:flex;flex-direction:column;gap:20px">
       <h2 class="kw" style="--d0:60ms" data-kw>Cinco toques, de la búsqueda a la calificación</h2>
@@ -633,7 +644,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 6 PRESTADOR -->
-<section class="slide" data-t="Para el prestador">
+<section class="slide" data-p="r" data-t="Para el prestador">
   <h2 class="kw" style="--d0:60ms" data-kw>Clientes cerca de ti, todos los días</h2>
   <button class="switch on rv" style="--d:380ms" id="sw" aria-pressed="true"><span class="t"></span><div><b id="swT">Disponible ahora</b><span id="swS">Apareces en las búsquedas de los clientes de tu zona. Tócalo para probar.</span></div><span class="mini"><i></i><span id="swM">en búsquedas</span></span></button>
   <div class="prov grow">
@@ -645,7 +656,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 7 CONFIANZA -->
-<section class="slide" data-t="Confianza" data-steps="5" data-fn="ver">
+<section class="slide" data-p="d" data-t="Confianza" data-steps="5" data-fn="ver">
   <h2 class="kw" style="--d0:60ms" data-kw>Nadie trabaja sin demostrar quién es</h2>
   <div class="ver rv" style="--d:400ms" id="ver"><div class="bar" id="verBar"></div></div>
   <div class="verdet grow rv" style="--d:520ms;align-items:end">
@@ -655,7 +666,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 8 IA -->
-<section class="slide" data-t="Inteligencia artificial">
+<section class="slide" data-p="d" data-t="Inteligencia artificial">
   <h2 class="kw" style="--d0:60ms" data-kw>Quién va primero lo decide una fórmula clara</h2>
   <div class="ia grow">
     <div class="left">
@@ -680,7 +691,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 9 ASÍ SE VE -->
-<section class="slide" data-t="Así se ve">
+<section class="slide" data-p="d" data-t="Así se ve">
   <h2 class="kw" style="font-size:50px;--d0:60ms" data-kw>Una web para todos los roles y una app Android</h2>
   <div class="look grow">
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -696,7 +707,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 10 PARA QUIÉN -->
-<section class="slide" data-t="Para quién">
+<section class="slide" data-p="d" data-t="Para quién">
   <h2 class="kw" style="--d0:60ms" data-kw>Dos lados que se necesitan</h2>
   <div class="who">
     <div class="card rv" style="--d:380ms"><h3><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.2 1.5 4.6 4"/></svg></span>Clientes</h3><p>Necesitan resolver algo puntual y rápido.</p><ul><li>Personas</li><li>Familias</li><li>Condominios</li><li>Oficinas</li><li>Negocios</li></ul></div>
@@ -708,7 +719,7 @@ html.pdf .flow i{transform:none}
 
 
 <!-- BASE DE DATOS -->
-<section class="slide" data-t="La base de datos">
+<section class="slide" data-p="d" data-t="La base de datos">
   <h2 class="kw" style="font-size:50px;max-width:none;--d0:60ms" data-kw>Una sola base de datos para la web y la app</h2>
   <div class="db grow">
     <div class="er rv" style="--d:380ms" id="er"><svg class="fk" id="fk" aria-hidden="true"></svg></div>
@@ -727,7 +738,7 @@ html.pdf .flow i{transform:none}
 
 
 <!-- 11 NÚMEROS -->
-<section class="slide" data-t="Números">
+<section class="slide" data-p="l" data-t="Números">
   <h2 class="kw" style="--d0:60ms" data-kw>Probado, medido y revisado</h2>
   <div class="nums2 grow">
     <div class="card tests rv" style="--d:400ms">
@@ -751,7 +762,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 12 CÓMO LO CONSTRUIMOS -->
-<section class="slide" data-t="Cómo lo construimos">
+<section class="slide" data-p="l" data-t="Cómo lo construimos">
   <h2 class="kw" style="--d0:60ms" data-kw>Scrum, cuatro sprints de dos semanas</h2>
   <div class="build grow">
     <div class="sprints">
@@ -771,7 +782,7 @@ html.pdf .flow i{transform:none}
 
 
 <!-- EQUIPO -->
-<section class="slide" data-t="Quién hizo qué">
+<section class="slide" data-p="l" data-t="Quién hizo qué">
   <h2 class="kw" style="--d0:60ms" data-kw>Cada historia tiene un dueño y otro que la prueba</h2>
   <div class="team3 grow">
     <div class="card mem rv" style="--d:380ms"><div class="who"><span class="av" style="background:#16734F">RL</span><div><h3>Renzo León</h3><span class="role">Scrum Master · desarrollo</span></div></div>
@@ -782,15 +793,7 @@ html.pdf .flow i{transform:none}
         <li><span class="hu-tag">HU-10</span>Recomendación: fórmula y ranking</li>
         <li><span class="hu-tag">HU-19</span>Lectura automática del DNI</li></ul>
       <h4>Además</h4><ul class="ex"><li>Seguimiento del equipo como Scrum Master, perfiles de usuario y la app con Firebase</li></ul></div>
-    <div class="card mem rv" style="--d:440ms"><div class="who"><span class="av" style="background:#3F7FD9">LA</span><div><h3>Luis Abad</h3><span class="role">Development Team</span></div></div>
-      <h4>Historias que lideró</h4><ul>
-        <li><span class="hu-tag">HU-3</span>Búsqueda por rubro, radio y disponibilidad</li>
-        <li><span class="hu-tag">HU-7</span>Mapa con marcadores y ventanas</li>
-        <li><span class="hu-tag">HU-8</span>Avisos push con Firebase Cloud Messaging</li>
-        <li><span class="hu-tag">HU-11</span>Seguimiento del servicio por etapas</li>
-        <li><span class="hu-tag">HU-21</span>Consentimiento y borrado biométrico</li></ul>
-      <h4>Además</h4><ul class="ex"><li>Chat entre cliente y prestador, la prueba completa de 66 pasos y el orden de la app en capas</li></ul></div>
-    <div class="card mem rv" style="--d:490ms"><div class="who"><span class="av" style="background:#9A5A0C">DV</span><div><h3>David Valcarcel</h3><span class="role">Product Owner · desarrollo</span></div></div>
+    <div class="card mem rv" style="--d:440ms"><div class="who"><span class="av" style="background:#9A5A0C">DV</span><div><h3>David Valcarcel</h3><span class="role">Product Owner · desarrollo</span></div></div>
       <h4>Historias que lideró</h4><ul>
         <li><span class="hu-tag">HU-2</span>Carga de certificaciones (PDF/JPG ≤ 5 MB)</li>
         <li><span class="hu-tag">HU-9</span>Panel del administrador</li>
@@ -798,12 +801,20 @@ html.pdf .flow i{transform:none}
         <li><span class="hu-tag">HU-20</span>Selfie con parpadeo y comparación facial</li>
         <li><span class="hu-tag">Pruebas</span>Roles, disponibilidad, radio, avisos y recomendación</li></ul>
       <h4>Además</h4><ul class="ex"><li>La parte del usuario en Spring Boot y la medición de los avisos en un celular real</li></ul></div>
-  </div>
+<div class="card mem rv" style="--d:490ms"><div class="who"><span class="av" style="background:#3F7FD9">LA</span><div><h3>Luis Abad</h3><span class="role">Development Team</span></div></div>
+      <h4>Historias que lideró</h4><ul>
+        <li><span class="hu-tag">HU-3</span>Búsqueda por rubro, radio y disponibilidad</li>
+        <li><span class="hu-tag">HU-7</span>Mapa con marcadores y ventanas</li>
+        <li><span class="hu-tag">HU-8</span>Avisos push con Firebase Cloud Messaging</li>
+        <li><span class="hu-tag">HU-11</span>Seguimiento del servicio por etapas</li>
+        <li><span class="hu-tag">HU-21</span>Consentimiento y borrado biométrico</li></ul>
+      <h4>Además</h4><ul class="ex"><li>Chat entre cliente y prestador, la prueba completa de 66 pasos y el orden de la app en capas</li></ul></div>
+      </div>
   <div class="card cross rv" style="--d:560ms"><div class="ico or"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div><p><b>Prueba cruzada:</b> quien programa una historia no es quien la prueba. Ejemplo: HU-1 la hizo Renzo y la probó Luis; HU-7 la hizo Luis y la probó David; HU-19 la hizo Renzo y la probó Luis.</p></div>
 </section>
 
 <!-- NOSOTROS Y LA IA -->
-<section class="slide" data-t="Nosotros y la IA">
+<section class="slide" data-p="l" data-t="Nosotros y la IA">
   <h2 class="kw" style="max-width:26ch;--d0:60ms" data-kw>La IA nos ayudó a programar; el proyecto lo dirigimos nosotros</h2>
   <p class="lead rv" style="--d:380ms">Usamos un asistente de IA como una herramienta más, igual que la documentación o las librerías. Nos ayudó a escribir más rápido, y nada quedó en el proyecto sin que lo entendiéramos, lo probáramos y lo aprobáramos.</p>
   <div class="flow rv" style="--d:470ms" aria-label="Cómo entraba cada cambio">
@@ -825,7 +836,7 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 13 LO QUE SIGUE -->
-<section class="slide" data-t="Lo que sigue">
+<section class="slide" data-p="l" data-t="Lo que sigue">
   <h2 class="kw" style="--d0:60ms" data-kw>Lo que sigue después de la entrega</h2>
   <div class="next grow">
     <div class="card rv" style="--d:380ms"><div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.2 1.5 4.6 4"/></svg></div><h3>Prestadores alternativos</h3><p>Si el elegido no responde, se proponen otros cercanos.</p><span class="hu">HU-14</span></div>
@@ -838,13 +849,13 @@ html.pdf .flow i{transform:none}
 </section>
 
 <!-- 14 CIERRE -->
-<section class="slide dark end" data-t="Gracias">
+<section class="slide dark end" data-p="l" data-t="Gracias">
   <div class="amb" aria-hidden="true"><i></i><i></i></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
   <div class="logo rv f" style="font-size:40px;--d:0ms"><span class="mk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L18 13l-7 7a2.1 2.1 0 0 1-3-3l7-7 1.7-1.7a4 4 0 0 0-2-2z"/></svg></span>Chamba<b>PE</b></div>
   <h2 class="kw" style="--d0:120ms" data-kw>¡Gracias!</h2>
   <p class="lead rv" style="font-size:32px;--d:420ms">¿Preguntas?</p>
-  <div class="team rv" style="--d:520ms"><div><b>Renzo León</b>Scrum Master</div><div><b>Luis Abad</b>Development Team</div><div><b>David Valcarcel</b>Product Owner</div></div>
+  <div class="team rv" style="--d:520ms"><div><b>Renzo León</b>Scrum Master</div><div><b>David Valcarcel</b>Product Owner</div><div><b>Luis Abad</b>Development Team</div></div>
   <div class="repo rv f" style="--d:640ms">github.com/RXDG2908/Chamba-PE</div>
 </section>
 
@@ -872,6 +883,10 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=(n,dec=0)=>n.toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec});
 const slides=$$('.slide');
+/* quién expone: Renzo, luego David, al final Luis */
+const EXPO={r:['Renzo León','RL','#16734F'],d:['David Valcarcel','DV','#9A5A0C'],l:['Luis Abad','LA','#3F7FD9']};
+slides.forEach((s,i)=>{const k=s.dataset.p,[n,ini,c]=EXPO[k];const nuevo=!i||slides[i-1].dataset.p!==k;
+  s.insertAdjacentHTML('beforeend',`<div class="presenter${nuevo?' turno':''}" style="--pc:${c}" aria-label="Expone ${n}"><i>${ini}</i><span>${n}${nuevo&&i?' <small>· su turno</small>':''}</span></div>`)});
 let cur=0; const stepOf=slides.map(()=>0);
 
 /* titulares palabra por palabra (conserva los <span> de color) */
@@ -1082,7 +1097,7 @@ function confetti(){
 
 /* ---------- navegación ---------- */
 $('#dots').innerHTML=slides.map((s,i)=>`<button aria-label="Ir a ${s.dataset.t}" data-i="${i}"></button>`).join('');
-$('#ovg').innerHTML=slides.map((s,i)=>`<button data-i="${i}"><span>${String(i+1).padStart(2,'0')}</span><b>${s.dataset.t}</b></button>`).join('');
+$('#ovg').innerHTML=slides.map((s,i)=>`<button data-i="${i}" style="box-shadow:inset 4px 0 0 ${EXPO[s.dataset.p][2]}"><span>${String(i+1).padStart(2,'0')}</span><b>${s.dataset.t}</b><em>${EXPO[s.dataset.p][0]}</em></button>`).join('');
 $$('#dots button,#ovg button').forEach(b=>b.onclick=()=>{closeOv();show(+b.dataset.i,0)});
 function maxStep(i){return +(slides[i].dataset.steps||0)}
 function show(i,step){

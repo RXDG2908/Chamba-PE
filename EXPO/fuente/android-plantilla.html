@@ -402,15 +402,16 @@ a.fs{text-decoration:none;color:inherit}
 .phx{position:relative;width:290px;height:580px;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d}
 .phx:focus-visible{outline-offset:12px}
 .phx .stack{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.2s var(--eio)}
-.phx.open .stack{transform:translateY(40px) rotateX(56deg) rotateZ(-36deg) scale(.78)}
+.phx{margin-right:220px}
+.phx.open .stack{transform:translateY(70px) rotateX(60deg) scale(.84)}
 .phx .pl{position:absolute;inset:0;border-radius:40px;transform:translateZ(calc(var(--i) * 2px));transition:transform 1.2s var(--eio),box-shadow .8s ease;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-.phx.open .pl{transform:translateZ(calc(var(--i) * 118px));box-shadow:0 30px 40px -20px rgba(0,0,0,.45)}
+.phx.open .pl{transform:translateZ(calc(var(--i) * 124px));box-shadow:0 -6px 30px -10px rgba(0,0,0,.35)}
 .phx.open .pl:nth-child(2){transition-delay:.05s}.phx.open .pl:nth-child(3){transition-delay:.1s}.phx.open .pl:nth-child(4){transition-delay:.15s}
-.phx .pl .tt{position:absolute;left:22px;top:20px;font-weight:900;font-size:21px;letter-spacing:-.01em;opacity:0;transition:opacity .4s ease .6s}
-.phx.open .pl .tt{opacity:1}
+.phx .pl .tt{position:absolute;left:22px;top:20px;font-weight:900;font-size:21px;letter-spacing:-.01em;opacity:0}
+.phx.open .pl .tt{opacity:0}
 .phx .pl .tt small{display:block;font-size:13px;font-weight:700;opacity:.8}
-.phx .pl .row{position:absolute;left:22px;right:22px;bottom:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;opacity:0;transition:opacity .4s ease .7s}
-.phx.open .pl .row{opacity:1}
+.phx .pl .row{position:absolute;left:22px;right:22px;bottom:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;opacity:0}
+.phx.open .pl .row{opacity:0}
 .phx .pl .row span{display:flex;align-items:center;gap:7px;border-radius:12px;padding:8px 9px;font-size:13px;font-weight:800;background:rgba(255,255,255,.16)}
 .phx .pl .row .lg{width:20px;height:20px;flex:none}
 .pl.fu{background:linear-gradient(160deg,#1C2A24,#0E1713);color:#E9F2EC}
@@ -420,7 +421,17 @@ a.fs{text-decoration:none;color:inherit}
 .pl.sc{background:#101815;padding:11px}
 .pl.sc .scr{width:100%;height:100%;border-radius:30px;background:#F6FAF7;overflow:hidden;color:#13211A;font-size:11px;padding:30px 13px 0;display:flex;flex-direction:column;gap:8px;position:relative}
 .pl.sc .scr::before{content:"";position:absolute;top:10px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#1F2B25}
-.pl.sc .tt{color:#fff;top:-40px;left:6px}
+.pl.sc .tt{display:none}
+.phx.open .pl.sc .scr *{color:transparent!important;transition:color .3s ease}
+.phx.open .pl.sc .scr .g4 i{color:transparent}
+/* etiquetas planas de cada capa, con su línea guía */
+.yard.ph{position:relative}
+.capa-lbl{position:absolute;width:250px;display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:3px solid var(--c);opacity:0;transform:translateX(-8px);transition:opacity .35s ease,transform .45s var(--eo);pointer-events:none}
+.capa-lbl.on{opacity:1;transform:none}
+.capa-lbl b{font-size:19px;line-height:1.2;color:var(--fg)}
+.capa-lbl span{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.capa-lbl::before{content:"";position:absolute;right:100%;top:50%;width:var(--guia,40px);margin-right:3px;border-top:2px dashed color-mix(in srgb,var(--c) 70%,transparent)}
+.capa-lbl::after{content:"";position:absolute;top:50%;left:calc(-3px - var(--guia,40px) - 6px);width:9px;height:9px;margin-top:-3.5px;border-radius:50%;background:var(--c)}
 .scr .loc{font-size:10px;color:#55675E}.scr .loc b{color:#13211A}
 .scr .ttl{font-size:16px;font-weight:900}
 .scr .sea{background:#E4EDE7;border-radius:20px;padding:8px 12px;color:#55675E}
@@ -431,6 +442,7 @@ a.fs{text-decoration:none;color:inherit}
 .phx:hover:not(.open) .stack{transform:translateY(-6px) rotateX(8deg)}
 .v-in .phx{animation:phin 1s cubic-bezier(.3,1.25,.5,1) .1s both}
 @keyframes phin{from{opacity:0;transform:translateY(60px) rotate(-6deg)}to{opacity:1;transform:none}}
+.intro h1{line-height:1.12}
 .capas{display:flex;gap:8px;flex-wrap:wrap}
 .capas span{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--fg)}
 .capas span::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
@@ -509,6 +521,7 @@ html.pdf #pdfp{display:block}
           </div></div>
         </div>
       </button>
+      <div id="capasLbl" aria-hidden="true"></div>
     </div>
     <button class="cta" id="openBtn"><span class="pulse"></span>Desarmar el teléfono</button>
     <div class="stats">
@@ -775,8 +788,8 @@ const EDGES=[
  E('local_buscar','r_buscar','r',-.2,'f_local','l',-.2,'sql','Prestadores ↔ datos en el teléfono','Copia de oficios, última búsqueda y favoritos.','guardar la búsqueda de Gasfitería · leerla sin señal'),
  E('local_cuenta','r_cuenta','r',-.3,'f_local','l',.25,'sql','Cuenta ↔ datos en el teléfono','Último perfil y «Mi dirección».','rol guardado: <b>cliente</b>'),
  E('auth_cuenta','r_cuenta','r',.3,'f_fire','l',0,'ext','Cuenta → Firebase','Solo la identidad: correo, contraseña y token.','correo y contraseña → <b>token</b>'),
- E('dev_buscar','vm_buscar','t',.2,'f_disp','t',0,'ext','Búsqueda → el teléfono','Ubicación aproximada y direcciones con sugerencias.','«Av. Cascanueces 22…» → <b>Av. Cascanueces 2221, Santa Anita</b>',40),
- E('dev_pedir','vm_pedir','r',-.35,'f_disp','b',0,'ext','Pedidos → el teléfono','El aviso local al enviar la solicitud.','aviso: <b>Solicitud enviada a Jorge M.</b>'),
+ E('dev_buscar','vm_buscar','t',.2,'f_disp','t',0,'ext','Búsqueda → el teléfono','Ubicación aproximada y direcciones con sugerencias.','«Av. Cascanueces 22…» → <b>Av. Cascanueces 2221, Santa Anita</b>',24),
+ E('dev_pedir','vm_pedir','r',-.25,'f_disp','l',.3,'ext','Pedidos → el teléfono','El aviso local al enviar la solicitud.','aviso: <b>Solicitud enviada a Jorge M.</b>'),
 ];
 
 /* ================= RECORRIDOS ================= */
@@ -1031,7 +1044,7 @@ function initChain(id){
 const box=$('#box');
 function openBox(){
   if(box.classList.contains('open'))return go('sistema');
-  box.classList.add('open');setTimeout(()=>go('sistema'),reduce?0:2300);
+  box.classList.add('open');setTimeout(ubicarCapas,reduce?0:1250);setTimeout(()=>go('sistema'),reduce?0:3400);
 }
 box.onclick=openBox;$('#openBtn').onclick=openBox;$('#brandBtn').onclick=()=>go('inicio');
 let cur='';
@@ -1058,7 +1071,7 @@ function route(){
   clearTimeout(chainT);chainPlay=false;
   if(flow&&h!=='sistema')stopFlow();
   const vi=$('#v-inicio');
-  if(!h||h==='inicio'){box.classList.remove('open');show('inicio');crumbs([['Portada']]);vi.classList.remove('v-in');void vi.offsetWidth;vi.classList.add('v-in');countAll(vi);prevView='inicio'}
+  if(!h||h==='inicio'){box.classList.remove('open');ocultarCapas();show('inicio');crumbs([['Portada']]);vi.classList.remove('v-in');void vi.offsetWidth;vi.classList.add('v-in');countAll(vi);prevView='inicio'}
   else if(h==='sistema'){const fresh=prevView!=='sistema'&&!NODES[prevView];show('sistema');crumbs([['Portada','inicio'],['Dentro del teléfono']]);requestAnimationFrame(()=>{layout();if(fresh)enterStage();if(!flow&&!pinned)panelDefault()});prevView='sistema'}
   else if(NODES[h]){renderDetail(h);show('detalle');crumbs([['Portada','inicio'],['Dentro del teléfono','sistema'],[NODES[h].kind+' · '+NODES[h].name]]);prevView=h}
   else{show('inicio');crumbs([['Portada']])}
@@ -1093,11 +1106,22 @@ function buildExtras(){
   /* capas del celular en la portada */
   const fila=ids=>ids.map(id=>`<span>${lg(NODES[id].logo)}${NODES[id].name}</span>`).join('');
   $('#rowFu').innerHTML=fila(GROUPS[3][1]);$('#rowRe').innerHTML=fila(GROUPS[2][1]);$('#rowVm').innerHTML=fila(GROUPS[1][1]);
+  const CAPAS=[['Fuentes de datos','#3E4A44','Servidor, base del teléfono, Firebase y GPS'],['Repositorios','#D9861F','Deciden si el dato viene del servidor o del teléfono'],['ViewModel','#6A3DE8','Guardan el estado de cada pantalla'],['Pantallas','#2E9E5E','Lo que ves y tocas, hecho con Compose']];
+  $('#capasLbl').innerHTML=CAPAS.map(([b,c,s])=>`<div class="capa-lbl" style="--c:${c}"><b>${b}</b><span>${s}</span></div>`).join('');
   /* encabezado de cada capa sobre su columna y leyenda de líneas */
   const cols=GROUPS.map(([g],i)=>`<span class="colh" style="left:calc(34px + (100% - 68px - 210px) / 4 * ${i} + 70px * ${i} + (100% - 68px - 210px) / 8)">${g}</span>`).join('');
   stage.insertAdjacentHTML('afterbegin',cols);
   $('#lgd').innerHTML=Object.entries(TYPES).map(([k,[l]])=>`<span><svg viewBox="0 0 30 8"><path class="wire ${k}" d="M1 4H29"/></svg>${l}</span>`).join('');
 }
+/* etiquetas de las capas: a la derecha de cada capa, a la altura de su borde visible */
+function ubicarCapas(){
+  const yard=box.parentElement,yr=yard.getBoundingClientRect(),s=yr.width/yard.offsetWidth||1;
+  const pls=[...box.querySelectorAll('.pl')],lbls=[...document.querySelectorAll('#capasLbl .capa-lbl')];
+  const der=Math.max(...pls.map(p=>p.getBoundingClientRect().right));
+  pls.forEach((p,i)=>{const r=p.getBoundingClientRect();const l=lbls[i];const x=(der-yr.left)/s+56;const y=(r.bottom-yr.top)/s-38;
+    l.style.left=x+'px';l.style.top=(y-l.offsetHeight/2)+'px';l.style.setProperty('--guia',Math.max(24,(der-r.right)/s+40)+'px');l.classList.add('on')});
+}
+function ocultarCapas(){document.querySelectorAll('#capasLbl .capa-lbl').forEach(l=>l.classList.remove('on'))}
 /* PDF: portada abierta, tablero y una ficha por pieza, cada una en su página */
 function pdfPages(){
   document.documentElement.classList.add('pdf');
@@ -1105,7 +1129,7 @@ function pdfPages(){
   const pagina=(view,crumb)=>{n++;const pg=document.createElement('div');pg.className='pg';const t=top.cloneNode(true);t.querySelector('#crumbs').innerHTML=crumb;pg.appendChild(t);pg.appendChild(view);pg.insertAdjacentHTML('beforeend',`<div class="pagefoot">ChambaPE · Android · ${n} / ${total}</div>`);out.appendChild(pg);return pg};
   const fijo=el=>{el.querySelectorAll('[data-count]').forEach(x=>x.textContent=x.dataset.count);el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return el};
   /* 1 portada con el celular desarmado */
-  document.documentElement.classList.remove('pdf');show('inicio');box.classList.add('open');
+  document.documentElement.classList.remove('pdf');show('inicio');box.classList.add('open');ubicarCapas();
   const v1=fijo($('#v-inicio').cloneNode(true));v1.classList.add('on','v-in');
   /* 2 tablero con sus líneas */
   show('sistema');layout();panelDefault();
